@@ -70,7 +70,7 @@ koin-plugin = "1.2.3"
 # https://github.com/JetBrains/compose-multiplatform/releases
 jetbrainsComposeMultiplatform = "1.12.2"
 jetbrainsNavigationEvent = "1.1.0"
-jetbrainsComposeMaterial3 = "1.10.0-alpha05"
+jetbrainsComposeMaterial3 = "1.13.0"
 jetbrainsSavedState = "1.4.0"
 jetbrainsComposeIcons = "1.7.3"
 jetbrainsAndroidxLifecycle = "2.11.0"
