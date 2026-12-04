@@ -604,8 +604,8 @@ it catches a forgotten Koin re-scan.
 
 ### 3.5 CI
 
-The build workflow — `.github/workflows/ci.yml`, one job, on push and PR to `master` (§3.6 adds a
-second workflow, which runs no Gradle at all):
+The build workflow — `.github/workflows/ci.yml`, one job, on push and PR to `master` (now `dev`
+and `master`, §3.9):
 
 ```
 ./gradlew :androidApp:assembleDebug
@@ -634,8 +634,7 @@ report is read per package: **388 of the 2012 measured lines are Room's generate
 every hand-written class in `core/storage/db` is at 100%. The remaining 0% is Composables (`uikit`,
 and the list's widget packages). The layers a floor would be *for* — repositories, mappers,
 ViewModels, `core:api`, the formatters — already sit at 82–100% without one. So the useful gate is
-scoped to those modules rather than aggregated over the project, and setting it edits `kover { }`,
-which is a guardrail tripwire (§3.6) and needs a `Gate-change:` line.
+scoped to those modules rather than aggregated over the project, and setting it edits `kover { }`.
 
 A third omission arrived with the Room cache and was not planned: **`allTests` does not fan out to
 device tests**, and this job has no emulator, so `:core:storage:connectedAndroidDeviceTest` (§4.7)
@@ -643,38 +642,18 @@ is not a CI gate. It is the first suite in the project that isn't. Growing an em
 obvious answer and is deferred to whenever the second such suite lands — the instrumented Compose
 tests §6.1 parks.
 
-### 3.6 Guardrails — the second workflow
+### 3.6 Guardrails — removed after v1.2.0
 
-Everything in §3.4 constrains the *code* a session writes. Nothing constrains a session from
-widening a gate so its own step passes: relaxing a detekt rule, adding an `@Ignore`, editing a
-convention plugin, deleting a rule from `CLAUDE.md`. `.github/workflows/guardrails.yml` runs
-`.github/scripts/check-guardrails.sh` over the pushed range and fails any commit that trips a
-wire without carrying a `Gate-change: <what, and why>` line in its message. It is an **opt-in,
-not a veto** — widening a gate is often correct, and the point is only that it can't happen
-silently.
-
-Three things about its shape, each of which the alternative gets wrong:
-
-- **It is a separate workflow because `ci.yml` has `paths-ignore`.** A commit that only edits
-  `CLAUDE.md` or `docs/CHECKLIST.md` produces no CI run at all (§3.5) — and those two files are
-  the highest-leverage thing a session can quietly change, since they set the rules every later
-  session runs under. So `guardrails.yml` carries no `paths-ignore`.
-- **Paths trip on any touch; the two rule documents trip on *structure*.** `.github/`,
-  `build-logic/`, `config/detekt/`, `.editorconfig` and `gradle/libs.versions.toml` are files
-  ordinary feature work never opens, so touching one is signal on its own. `CLAUDE.md` and
-  `docs/CHECKLIST.md` are the opposite — every step edits them — so gating any edit would fire on
-  every reflowed bullet and train everyone to add the marker reflexively. Instead the script
-  counts the `- ` bullets under `## Non-negotiables` and the `- [ ]`/`- [x]` step boxes, and trips
-  only when a count **drops**. Over all 35 commits of history to v1 those counts are monotonic —
-  0→10 rules, 25 steps throughout — so the check has no false positives on real work, while
-  ticking a box, appending a `Note:` and rewording a rule all stay free.
-- **It cannot survive its own deletion.** GitHub runs the workflows present *in the pushed
-  commit*, so a commit that deletes `guardrails.yml` produces no guardrails run to object. Branch
-  protection requiring the check is the only fix, and this repo pushes straight to `master`. What
-  the job actually buys is the realistic failure mode — a session taking the path of least
-  resistance — not an adversarial one.
-
-Locally: `.github/scripts/check-guardrails.sh HEAD~1..HEAD`.
+`guardrails.yml` + `.github/scripts/check-guardrails.sh` failed any commit that touched a gate
+(`.github/`, `build-logic/`, `config/detekt/`, `.editorconfig`, gate-relevant
+`libs.versions.toml` keys, a new `@Ignore`/`@Suppress`, a dropped Non-negotiable or checklist step)
+unless its message carried a `Gate-change:` line. It also parsed every workflow YAML with
+`js-yaml` (21.3). Removed after v1.2.0, matching TaigaMobileNova's v2.4.0: in practice it only
+caused friction — Renovate bumps of gated keys and merge-commit ranges failed it repeatedly
+(`docs/frictions.md`), each needing a hand fix — and it never caught a real problem. The workflow
+YAML check went with it; `CLAUDE.md`'s Build commands carry the manual `js-yaml` check instead.
+`ci.yml` is the only CI workflow outside release automation, and no status check is required by
+the branch rulesets (§3.9).
 
 ### 3.7 `:benchmark` — Android Baseline Profile
 
@@ -843,10 +822,8 @@ Three adjustments from a straight port, all because Taiga's repo shape differs f
   `CLAUDE.md`'s own build-commands table) earlier in the same job, a superset that leaves
   `koverXmlReport` with nothing left to compile or execute.
 
-This edits `.github/workflows/ci.yml`, a guardrails tripwire path (§3.6) — the step needs a
-`Gate-change:` line reversing §3.5's "deliberate omission" framing now that the blocking reason
-(no token) is fixed. `.codacy.yml`, `renovate.json` and `codecov.yml` are root-level files, none
-of them under a tripwire path, so adding those three costs no `Gate-change:` line.
+This edits `.github/workflows/ci.yml`, reversing §3.5's "deliberate omission" framing now that the
+blocking reason (no token) is fixed.
 
 ### 3.9 Branch model and release flow — ported from TaigaMobileNova, planned 2026-08-10 as M15
 
@@ -959,9 +936,9 @@ default branch, and `master` now moves only through the release-automation chain
 
 **Branch protection landed 2026-08-24**, the same day the repo went public — GitHub rulesets
 (not classic branch protection) on both `dev` and `master`: PR required (0 approvals, solo
-maintainer), the `guardrails` status check required, force-push/deletion blocked, owner has an
-`always`-bypass actor. Only `guardrails` is required, not `ci` — `ci.yml`'s `paths-ignore` skips
-docs-only commits, so a required `ci` check would leave a docs-only PR unmergeable forever. This
+maintainer), force-push/deletion blocked, owner has an `always`-bypass actor. No status check is
+required (the `guardrails` one was dropped with that workflow, §3.6) — `ci.yml`'s `paths-ignore`
+skips docs-only commits, so a required `ci` check would leave a docs-only PR unmergeable forever. This
 retired the gap this section used to describe (`GITHUB_TOKEN` sufficing for the back-merge): with
 `dev` now protected, `release-finalize.yml`'s "Back-merge master into dev" step needs
 `RELEASE_PAT` exactly as predicted above, and the workflow was updated to use it. `RELEASE_PAT` is
@@ -1167,8 +1144,7 @@ provided through a new `LocalSnackbarHostController` `CompositionLocal`, `Scaffo
 `snackbarHost = { SnackbarHost(...) }` slot in `AuthenticatedMainScreen`'s `MainScaffold` wired to
 it. **A new `CompositionLocal` fails `ktlintCheck` until named in `.editorconfig`'s
 `compose_allowed_composition_locals`** — a third entry alongside `LocalTopBarConfig`/
-`LocalIsOffline`, and `.editorconfig` is a tripwire path (§3.6), so the step that adds it needs its
-own `Gate-change:` line, same as any other. **Scoped to the authenticated shell only** — `LoginScreen`
+`LocalIsOffline`. **Scoped to the authenticated shell only** — `LoginScreen`
 (state, not a route, per its own section above) has no `Scaffold` today and doesn't get one for
 this; the update snackbar only shows once past login, which is an acceptable scope limit rather
 than a reason to add a `Scaffold` to the login screen. `MainActivity` still owns the imperative
@@ -1262,10 +1238,6 @@ itself) isn't cleanly consumable as a project compile dependency from a non-flav
 at all — resolving one from a plain KMP library module hits Gradle's own variant-ambiguity error
 before this check's `GradleException` would; that rule is real defense-in-depth, not something
 provably reachable from every possible violator.
-
-Root `build.gradle.kts` is **not** one of `check-guardrails.sh`'s `TRIPWIRE_PATHS` (only
-`.github/`, `build-logic/`, `config/detekt/`, `.editorconfig`, `gradle/libs.versions.toml` are) —
-a change here needs no `Gate-change:` line on its own.
 
 ---
 
@@ -2472,8 +2444,7 @@ one fails with "task not found", which is the config working, not a broken build
 **A test fixture factory grows by `.copy()`, never by parameters.** detekt's
 `allowedFunctionParameters: 5` applies to `commonTest` too, and `ignoreDataClasses` exempts the data
 class, not the `private fun subscription(...)` that builds one — so a sixth parameter fails the
-build and the reflex fix, `@Suppress`, is a guardrail tripwire costing a `Gate-change:` line for a
-test helper. Build one canonical fixture and `.copy()` off it.
+build and the reflex fix, `@Suppress`, papers over it for a test helper. Build one canonical fixture and `.copy()` off it.
 
 **`UnusedParameter` applies to `commonTest` too**, so a test that ignores a callback passes `{ }` at
 the call site — a named `private fun ignore(wait: Duration) = Unit` fails detekt.
