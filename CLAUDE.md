@@ -55,7 +55,7 @@ N" trigger and launch the step immediately. Corrected 2026-08-11.
 4. Commit, push to a branch, and open a PR into `dev` — subject `0.N — short title`, body listing
    the deltas that aren't obvious from the diff (same content a direct-push commit message would
    have carried). **Then stop — the user merges it and reports back if something broke.** Don't
-   background-watch CI/Guardrails for it (`gh pr checks --watch` or otherwise): asked and declined
+   background-watch CI for it (`gh pr checks --watch` or otherwise): asked and declined
    2026-08-14, in the same breath as asking for PRs at all — the user merges, watching costs
    usage for no benefit. One commit still lands on `dev` per step; the PR is a checkpoint before it
    lands, not a batching mechanism.
@@ -86,7 +86,7 @@ started booting the emulator to capture the "before" state, and the user stopped
 that deep, just write down what needs to be done/checked." A cheap confirming `curl` is fine; a
 device repro or a design spike is a step of its own (M28's 28.1/28.2), run when that step is. Same PR flow as any other
 `dev` commit since 2026-08-14 (below) — a milestone-decomposition commit is docs-only, so it
-skips CI but still needs Guardrails green before merging.
+skips CI entirely.
 
 **Every push to `dev` goes through a PR now, not a direct push — changed 2026-08-14 at the
 user's request.** Before that date, `dev` behaved exactly like `master` did pre-M15: direct
@@ -95,44 +95,24 @@ pushes, no PR. The mechanics are in "Then close the step out" step 4 above; this
 not only checklist steps. **Branch protection is turned on for both `dev` and `master`** as of
 2026-08-24, the same day the repo went public — GitHub repository rulesets (`gh api
 repos/{owner}/{repo}/rulesets`, not classic branch protection), each requiring a PR (0 approvals
-needed — solo maintainer) with the `guardrails` status check green, and blocking force-push and
-branch deletion. The repo owner has an `always` bypass actor on both, so a direct push or an
-emergency merge without a green check is still possible from that account, but no longer the
-default path. **Only `guardrails` is a required check, not `ci`** — `ci.yml` has `paths-ignore`
-for `**.md`/`docs/**`, so it never runs on a docs-only commit; requiring it would leave a
-docs-only PR permanently unmergeable (the required check would never report). `guardrails.yml`
-has no such path filter, so it always runs and is safe to require. `ci`'s result still shows on
-the PR, just isn't enforced by the ruleset.
+needed — solo maintainer) and blocking force-push and branch deletion. The repo owner has an
+`always` bypass actor on both, so a direct push is still possible from that account, but no
+longer the default path. **No status check is required** — `ci.yml` has `paths-ignore` for
+`**.md`/`docs/**`, so it never runs on a docs-only commit; requiring it would leave a docs-only
+PR permanently unmergeable (the required check would never report). `ci`'s result still shows on
+the PR; nothing blocks merging a red one but discipline.
 **`master` only moves via release automation, not ordinary steps** — it advances only through
 15.2–15.4's `release-prepare` → PR → `release-finalize` → tag → `release` workflows (plan §3.9),
 unaffected by the `dev`-side change above; the new `master` ruleset requires that PR path already,
 so nothing about 15.2–15.4's own mechanics needs to change.
 
-### Changing a gate means saying so
+## CI
 
-The gates constrain the code a session writes; nothing constrains a session from widening a gate
-so its own step passes. `.github/workflows/guardrails.yml` doesn't prevent that — it makes it
-impossible to do quietly. A commit trips it by touching `.github/`, `build-logic/`,
-`config/detekt/`, or `.editorconfig`; by touching `gradle/libs.versions.toml`'s `detekt`, `ktlint`,
-`composeRules`, `agp` or `androidToolsLint` version keys specifically (a plain dependency bump —
-Renovate's usual PR — doesn't trip it, added 2026-08-14 after Renovate's own commits, which can
-never carry a `Gate-change:` line, failed guardrails on every PR); by adding an `@Ignore` or a
-`@Suppress`; or by **reducing** the number of Non-negotiables below or of steps in
-`docs/CHECKLIST.md` **plus `docs/archive/CHECKLIST-DONE.md`** — the two are summed, so moving a
-step between them is free and dropping one from either is not. Any of those needs a line in the
-commit message:
-
-```
-Gate-change: what was widened, and why
-```
-
-That is an opt-in, not a veto — widening a gate is often right. Run it before committing:
-`.github/scripts/check-guardrails.sh HEAD~1..HEAD`. A `@Suppress` **carried over from a reference
-project** is worth deleting and recompiling first: 3.7's ported `X509Certificate` fake came with
-`@Suppress("OVERRIDE_DEPRECATION")` that this toolchain doesn't need, and it would have bought a
-`Gate-change:` line for a warning that never fires. Editing the two rule documents is otherwise
-free, so ticking a box, adding a `Note:` and reflowing a bullet all pass; only *dropping* a rule
-or a step counts.
+`ci.yml` (both store flavors assembled, `allTests :detekt-rules:test`, `detekt ktlintCheck`,
+Android lint for both flavors, Kover XML to Codecov — details under Build commands) runs on push
+and PR to `dev` and `master`, so a fix committed onto a `release/vX.Y.Z` branch gets built too. It
+skips docs-only changes (`paths-ignore`). The `release-*.yml` workflows are the release automation
+(plan §3.9). None of them is a required status check.
 
 ## Shared skills and agents
 
@@ -241,10 +221,9 @@ ComGrappimWallosmobileCoreStorageStorageModuleModuleKt.class | grep "private sta
 # `actionlint` nor Python's `PyYAML` is installed on this machine): system `node` already carries
 # `js-yaml` at /usr/share/nodejs, no install needed.
 # NODE_PATH=/usr/share/nodejs node -e "require('js-yaml').load(require('fs').readFileSync('path/to.yml','utf8'))"
-# `guardrails.yml` runs this same check on all five workflow files in CI (21.3), so a syntax error
-# now fails the push instead of only surfacing via GitHub's own parse afterward — `gh workflow
-# list` (`active` vs. `disabled_yaml_error`) is a fallback for something guardrails can't catch
-# (a semantic error `js-yaml` accepts as valid YAML but the Actions schema rejects).
+# Nothing in CI runs this check, so a syntax error otherwise only surfaces via GitHub's own parse
+# after the push — `gh workflow list` (`active` vs. `disabled_yaml_error`) shows it, and also
+# catches a semantic error `js-yaml` accepts as valid YAML but the Actions schema rejects.
 
 # Gradle Isolated Projects was trialled and measured a real config-time win, but is currently
 # **off** — `gradle.properties` has `org.gradle.isolated-projects=true` commented out, blocked by a
@@ -304,9 +283,7 @@ are gated on a `HAS_SECRETS` env flag and such a run compiles `fdroidDebug` inst
 it, and assembles/lints gplay without `-PgplayBuild` — first hit by PR #105, where the empty
 keystore surfaced as `KeytoolException: … Tag number over 30 is not supported`. The
 instrumented Room DAO tests are still local/emulator-only — `allTests` doesn't fan out to device
-tests and the CI job has no emulator, so Kover's XML report never sees them either. The second
-workflow, `guardrails.yml` (plan §3.6), has no `paths-ignore` and runs no Gradle, so a docs-only
-commit does produce *that* run — see "Changing a gate means saying so" above.
+tests and the CI job has no emulator, so Kover's XML report never sees them either.
 
 ## Architecture
 
@@ -442,9 +419,7 @@ worked examples and which step established each one live in `docs/IMPLEMENTATION
   module's test/lint classpath against a `ProjectDependency` pointing at the module itself) trips
   the check on every build. Mechanism, the cyclic-dependency and AGP-variant-ambiguity edge cases,
   and why this needs watching in CI output specifically rather than just trusted because it once
-  passed: plan §3.11. Root `build.gradle.kts` is **not** one of `check-guardrails.sh`'s
-  `TRIPWIRE_PATHS` (only `.github/`, `build-logic/`, `config/detekt/`, `.editorconfig`,
-  `gradle/libs.versions.toml` are) — a change here needs no `Gate-change:` line on its own.
+  passed: plan §3.11.
 
 ## Non-negotiables
 
@@ -621,8 +596,7 @@ Naming follows MealieMobile: `FeatureUiState` / `uiState` (not Taiga's `FeatureS
   no description underneath, so there's nothing to wrap — the moment a switch row grows a second
   line, it needs the same `weight(1f)` this one was missing.
 - **A new `CompositionLocal` fails `ktlintCheck`** (`compose:compositionlocal-allowlist`) until it
-  is named in `.editorconfig`'s `compose_allowed_composition_locals` — which is a tripwire path, so
-  adding one costs a `Gate-change:` line. There are two, both provided by the shell and by
+  is named in `.editorconfig`'s `compose_allowed_composition_locals`. There are two, both provided by the shell and by
   `WallosMobilePreviewTheme`: `LocalTopBarConfig` and `LocalIsOffline`.
 - Offline → **disable** write actions (`enabled = !LocalIsOffline.current`), no error dialog.
   Wallos has no permission model, so there is no "hide the action" case. The local says only that
@@ -864,8 +838,9 @@ multi-step work, state the plan as steps with a verify check each, then loop unt
 ### Determinism over process
 If a task has one correct, computable answer, use a tool for it rather than following a fixed
 procedure by hand — a script or a hook can't skip a step or get one wrong the way a prose
-checklist can. `.github/scripts/check-guardrails.sh` is this project's own example: the gate rules
-are a script, not a mental checklist to re-derive each session. Reserve judgment for what actually
+checklist can. The root `build.gradle.kts` module-boundary checks (plan §3.11) are this project's own
+example: the rules are a configuration-time failure, not a mental checklist to re-derive each
+session. Reserve judgment for what actually
 needs it — ambiguous input, a plan, a choice between options.
 
 ### Verification
