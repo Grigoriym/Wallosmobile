@@ -173,7 +173,7 @@ Consequences for the design:
   **Shipped in 3.10** as `LoginThrottle`, a counter *inside* `SetupRepositoryImpl` — not injected,
   because it has no dependencies and the lifetime it wants is already that object's (one login
   screen), and because it would otherwise be a seventh constructor parameter against detekt's
-  `allowedConstructorParameters: 6`. Three decisions in it:
+  `allowedConstructorParameters` (6 at the time). Three decisions in it:
   - **The wait is spent before the next attempt, inside the call the spinner is already up for**,
     so there is nothing for the user to dismiss. Three attempts are free — the first
     failures are typos — then 1s, 2s, 4s, 8s and a cap. The cap is what keeps it a backoff rather
@@ -580,10 +580,11 @@ each — the same "fold three parameters into one state object" move `Subscripti
 already made, and what keeps the shared `PickerField` composable at four parameters instead of
 seven. `ExposedDropdownMenuBox`/`ExposedDropdownMenu` are new to the repo here — no
 dropdown/menu component existed before 7.6 — and are the precedent 7.7's edit form and Phase 5's
-catalog screens should reach for rather than a hand-rolled bottom sheet. Both are *members* of
-`ExposedDropdownMenuBoxScope`, resolved by the implicit receiver inside `ExposedDropdownMenuBox {
-}`'s content lambda — like `BoxScope.matchParentSize()`, there is no top-level symbol to import, and
-trying to import one fails.
+catalog screens should reach for rather than a hand-rolled bottom sheet. `ExposedDropdownMenu` is a
+top-level *extension* on `ExposedDropdownMenuBoxScope` and needs its own import — androidx
+material3 1.5 (JetBrains `material3` 1.13) hid the older scope-member form with
+`DeprecationLevel.HIDDEN`, so without the import it fails as an unresolved reference. `menuAnchor`
+is still a scope member, resolved by the implicit receiver with no import.
 
 Reusing `HtmlUnescaper` (CLAUDE.md's "Wire text needs unescaping" note) makes
 `feature:categories:mapper` the repo's **first cross-feature dependency**:
@@ -825,6 +826,10 @@ Three adjustments from a straight port, all because Taiga's repo shape differs f
   can't set branch protection without GitHub Pro — confirmed via `gh api .../branches/master/
   protection` → 403) can't block anything yet regardless. Declining the Kover floor doesn't argue
   against this one.
+  **Patch status turned `informational: true` on 2026-11-23** (user's call, after PR #153): a
+  change that is all composables or `androidMain` platform code (a permission effect, say) has no
+  host test that can run it, so `codecov/patch` went red on almost every UI-only PR and stopped
+  meaning anything. The project status still fails on a drop of more than 1%.
 - **CI wiring** — §3.5 called the Codecov upload a *deliberate* omission because the repo had no
   `CODECOV_TOKEN`. **The secret was missing at this session's start too** (`gh secret list`
   returned empty on 2026-08-10, despite the user's earlier belief it was already added); the user
@@ -959,11 +964,10 @@ maintainer), the `guardrails` status check required, force-push/deletion blocked
 docs-only commits, so a required `ci` check would leave a docs-only PR unmergeable forever. This
 retired the gap this section used to describe (`GITHUB_TOKEN` sufficing for the back-merge): with
 `dev` now protected, `release-finalize.yml`'s "Back-merge master into dev" step needs
-`RELEASE_PAT` exactly as predicted above, and the workflow was updated to use it. **`RELEASE_PAT`
-does not exist as a repo secret yet** (confirmed via `gh api .../actions/secrets`) — it has to be
-a PAT from the owner's own account (the bypass actor), added as a repo secret before
-`release-finalize.yml` next runs, or the back-merge step fails with a push rejection while the
-tag and GitHub Release from the same run still succeed.
+`RELEASE_PAT` exactly as predicted above, and the workflow was updated to use it. `RELEASE_PAT` is
+a repo secret, a PAT from the owner's own account (the bypass actor); the v1.1.0 and v1.1.1
+releases' back-merges both ran on it. If it expires or is removed, the back-merge step fails with a
+push rejection while the tag and GitHub Release from the same run still succeed.
 
 **Post-M15 check, not a fifth step: does `androidApp/proguard-rules.pro` need anything?** The
 `release` build type has carried `isMinifyEnabled = true`/`isShrinkResources = true` since before
@@ -1702,7 +1706,9 @@ is a normal setup, and 1.0.4 already targets 37 without the permission.
   through it too, not off the URL field: a dialog fired by typing is the same objection the probe
   has to raising the trust prompt.
 - **Denied at login means no request**, and `login_error_local_network_denied` says why, since the
-  request could only time out and blame the URL.
+  request could only time out and blame the URL. An "Open settings" button sits under that error
+  alone (`LoginUiState.isLocalNetworkDenied`, read off `error` rather than stored beside it): it is
+  the one login failure fixed outside the app.
 - **Asked once more on opening the shell**, for someone who connected before the permission
   existed. That's `LocalNetworkBanner`, composed above `MainNavHost` in `AuthenticatedMainScreen`.
 - **Blocked while connected means one banner above every screen**, with an "Open settings" action,
@@ -1710,9 +1716,17 @@ is a normal setup, and 1.0.4 already targets 37 without the permission.
   each resume (`rememberIsLocalNetworkBlocked`), so it leaves by itself once allowed. Android has
   no public link to a single permission, so the action opens the app's settings page.
 
-Known limits: screens don't reload when the permission is allowed, so that takes Try again or pull
-to refresh; screens below the banner still show their own `error_unreachable` until then. The
-password-login probe doesn't re-run after a grant, because it runs off the URL and headers only
+- **A screen loads again once the permission is allowed.** `LocalNetworkAllowEffect` (`uikit`)
+  checks the permission on every resume and calls the screen's own `onRetryClick` when it goes from
+  off to on. Both ways in come back through a resume: the dialog and the settings page. It sits in
+  each network-backed `*Screen` rather than in the shell, because the shell can't reach a
+  ViewModel. ViewModels are activity-scoped and `DashboardViewModel` loads only in `init`, so
+  nothing else would run again. A request already in flight at the grant went on to succeed on the
+  API 37 AVD, so the two loads didn't race to an error.
+
+Known limits: only the screen on top reloads. A screen below it in the back stack that loads only
+in `init` (Dashboard, Subscriptions, a subscription's detail) keeps its error until Try again or
+pull to refresh. The password-login probe doesn't re-run after a grant, because it runs off the URL and headers only
 (`Disabled` is then discovered by the failed login instead of hiding that path early).
 
 ### 4.6 Version gating
@@ -1934,12 +1948,12 @@ Route arguments reach the ViewModel through the screen via
 route extraction — that is the nav2 pattern and does not apply here. The receiving constructor
 property takes **`@InjectedParam`**, which `KoinGraphTest` cannot enforce (§6.1).
 
-That rules out `SavedStateHandle` as a *route argument* vehicle, not as a vehicle. 5.2 injects one
-into `SubscriptionsViewModel` for state that belongs to no route at all — the filter and sort, which
-the back stack was carefully serializing around while they reset on every process death. It takes
-the same `@InjectedParam` (Koin builds it from the `CreationExtras`, not from the graph), and there
-`KoinGraphTest` *does* enforce it, since `SavedStateHandle` is not one of `verify()`'s whitelisted
-primitives.
+That rules out `SavedStateHandle` as a *route argument* vehicle, not as a vehicle.
+`SubscriptionEditorViewModel` injects one for its in-progress form, which belongs to no route. It
+takes the same `@InjectedParam` (Koin builds it from the `CreationExtras`, not from the graph), and
+there `KoinGraphTest` *does* enforce it, since `SavedStateHandle` is not one of `verify()`'s
+whitelisted primitives. (The list's filter and sort rode one too, from 5.2 until they moved to
+DataStore so they would survive a relaunch — see §7.1's criteria bullet.)
 
 `NavKeySerializersTest` walks `DrawerDestination.entries`, so it checks the *top-level* routes and
 nothing else. A detail or editor route left out of `navKeySerializersModule` passes every gate in
@@ -2464,7 +2478,7 @@ test helper. Build one canonical fixture and `.copy()` off it.
 **`UnusedParameter` applies to `commonTest` too**, so a test that ignores a callback passes `{ }` at
 the call site — a named `private fun ignore(wait: Duration) = Unit` fails detekt.
 
-**`LongParameterList`'s `allowedConstructorParameters: 6` does not, in practice, gate a fake's
+**`LongParameterList`'s `allowedConstructorParameters` (7) does not, in practice, gate a fake's
 constructor** — `FakeSubscriptionsApi` sat at 9 named/defaulted params pre-7.5 and reached 13 after
 it, both real `./gradlew detekt` runs, both clean. Don't pre-split a fake's constructor to dodge it.
 
@@ -2647,7 +2661,7 @@ every later feature's repository should copy:
   `Unauthorized or Not Found` is an ownership answer as much as a deletion (API doc §3.3).
 - **The repository is two classes.** `SubscriptionsCache` holds the DAOs and the entity mappers and
   speaks domain models only; `SubscriptionsRepositoryImpl` holds the API, the wire mappers and the
-  order things happen in. detekt's `allowedConstructorParameters: 6` is what forced the split, and
+  order things happen in. detekt's `allowedConstructorParameters` (6 then) is what forced the split, and
   the line it drew is the right one — everything about the cache being *rows* stops at the first
   class. It is also why 3.11's third DAO and mapper cost the repository nothing: they went behind
   the seam, where they belong, and `SubscriptionsCache` is at the limit of 6 exactly.
@@ -2679,22 +2693,22 @@ the server-resolved `category_name` / `payer_user_name` / `payment_method_name`.
 - **The criteria are `MutableStateFlow`s beside the state**, `combine`d with the DAO flow rather
   than copied into the UI state and read back out of it. So "the filter changed" and "a refresh
   arrived" render through one path, and re-sorting provably costs no refetch.
-  **Since 5.2 they also outlive the process**, through a `SavedStateHandle` — the shape above is
-  untouched, and the handle is written from a `combine(filter, sort)` rather than from each of the
-  three setters, so the saved copy is driven off the flows and cannot disagree with them. The stored
-  form is one JSON string under one key, not an encoded `SavedState`: on Android
-  `androidx.savedstate`'s `SavedState` **is** `Bundle`, so `encodeToSavedState`, the `saved { }`
-  property delegate and `savedState { }` all need an Android runtime — unreachable from a host
-  test, and Robolectric is out. `SavedStateHandle()` itself, `get`, `set` and
-  `getMutableStateFlow` are pure Kotlin, so a `String` value is testable in both directions while
-  anything Bundle-shaped is testable in neither. `SubscriptionFilter`'s `ImmutableSet`s have no
-  kotlinx serializer either, so what gets written is a small `@Serializable` companion type
-  (`SavedCriteria`) with plain `Set`s — the same DTO-beside-the-model instinct the wire layer uses.
-  Decoding it catches `IllegalArgumentException`: pre-v1 stored state is disposable, but
-  *discarding* it has to be a default screen rather than a crash in the ViewModel's constructor.
-  The UI state's `filters` is *seeded* from the restored values as well as set by `onCached`,
-  because the first frame after a restore is drawn before the
-  DAO flow has emitted anything.
+  **They also outlive the launch**, through `SubscriptionCriteriaStorage` (`core:storage`,
+  DataStore) — 5.2 first kept them in a `SavedStateHandle`, which covered process death but reset
+  on every fresh launch. The shape above is untouched, and the store is written from a
+  `combine(filter, sort).drop(1)` rather than from each of the three setters, so the saved copy is
+  driven off the flows and cannot disagree with them, and merely opening the screen writes nothing.
+  `core:storage` cannot name `feature:subscriptions:ui`'s types (and must not depend on a feature),
+  so the stored value is one opaque JSON string the ViewModel encodes: `SubscriptionFilter`'s
+  `ImmutableSet`s have no kotlinx serializer, so what gets written is a small `@Serializable`
+  companion type (`SavedCriteria`) with plain `Set`s — the same DTO-beside-the-model instinct the
+  wire layer uses. Decoding it catches `IllegalArgumentException`: pre-v1 stored state is
+  disposable, but *discarding* it has to be a default screen rather than a crash.
+  The ViewModel's `init` reads the store **before** it starts observing the cache, persisting, or
+  loading — DataStore is async, so starting the cache observer first would draw the unfiltered
+  list for a frame and then jump. The values are **account state**: they name one instance's
+  payers and categories, so `ApiKeyStorage.clear()` removes the key in the same edit as the API
+  key, alongside the Room cache.
 - **Sorting is a pure class** (`SubscriptionSorter`), because §3.2 fixes the direction *per field*
   — `price` and `id` descend, everything else ascends — and a table like that is worth a test
   rather than a `sortedWith` in a ViewModel. Three of its fields are ids this app never receives,

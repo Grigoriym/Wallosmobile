@@ -19,21 +19,23 @@ app-category = "utils"
 #noinspection UnusedVersionCatalogEntry
 compileSdk = "37"
 #noinspection UnusedVersionCatalogEntry
+compileSdkMinor = "1"
+#noinspection UnusedVersionCatalogEntry
 minSdk = "24"
 #noinspection UnusedVersionCatalogEntry
 targetSdk = "37"
 
 # https://github.com/detekt/detekt/releases
-detekt = "2.0.0-alpha.6"
+detekt = "2.0.0-alpha.7"
 # https://github.com/JLLeitschuh/ktlint-gradle/releases
 ktlint = "14.2.0"
 # https://github.com/Kotlin/kotlinx-kover/releases
 kover = "0.9.11"
 # https://github.com/mrmans0n/compose-rules/releases
-composeRules = "0.6.8"
+composeRules = "0.6.10"
 
 # https://developer.android.com/reference/tools/gradle-api
-agp = "9.5.1"
+agp = "9.5.3"
 # https://github.com/google/desugar_jdk_libs/blob/master/CHANGELOG.md
 androidDesugarJdkLibs = "2.1.5"
 
@@ -44,7 +46,7 @@ buildKonfig = "0.24.1"
 kotlin = "2.4.21"
 # https://github.com/Kotlin/kotlinx.coroutines/releases
 coroutines = "1.11.0"
-ksp = "2.3.14"
+ksp = "2.3.15"
 kotlin-serialization-plugin = "2.4.21"
 kotlin-serialization-json = "1.13.0"
 # https://github.com/Kotlin/kotlinx.collections.immutable/releases
@@ -57,7 +59,7 @@ kotlinTest = "2.4.21"
 atomicfu = "0.33.0"
 # https://github.com/cashapp/turbine/releases
 turbine = "1.2.1"
-ktor = "3.6.1"
+ktor = "3.6.2"
 slf4j = "2.0.20"
 
 # https://github.com/InsertKoinIO/koin/releases
@@ -68,23 +70,23 @@ koin-annotations = "4.2.2"
 koin-plugin = "1.2.3"
 
 # https://github.com/JetBrains/compose-multiplatform/releases
-jetbrainsComposeMultiplatform = "1.12.2"
+jetbrainsComposeMultiplatform = "1.13.0"
 jetbrainsNavigationEvent = "1.1.0"
-jetbrainsComposeMaterial3 = "1.10.0-alpha05"
+jetbrainsComposeMaterial3 = "1.13.0"
 jetbrainsSavedState = "1.4.0"
 jetbrainsComposeIcons = "1.7.3"
 jetbrainsAndroidxLifecycle = "2.11.0"
 # https://developer.android.com/guide/navigation/navigation-3
 jetbrainsNav3 = "1.2.0"
 # https://github.com/Grigoriym/grappim-kit — one shared VERSION_NAME for every wired module
-grappimKit = "0.1.8"
+grappimKit = "0.1.9"
 
-compose-bom = "2026.11.01"
+compose-bom = "2026.12.00"
 # `androidx.compose.ui:ui-test-manifest` has no `org.jetbrains.compose.ui` multiplatform
 # wrapper (it's Android-instrumentation-only), so it needs its own version — pinned to what
 # jetbrainsComposeMultiplatform 1.11.1 actually resolves `androidx.compose.ui:*` to for the
 # android target (confirmed via `androidCompileClasspath` dependency resolution, 19.1).
-androidxComposeUiTest = "1.13.0"
+androidxComposeUiTest = "1.13.1"
 
 material = "1.14.0"
 activity-compose = "1.13.0"
