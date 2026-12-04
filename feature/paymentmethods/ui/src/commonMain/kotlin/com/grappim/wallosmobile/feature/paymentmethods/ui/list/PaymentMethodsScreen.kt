@@ -34,7 +34,9 @@ import com.grappim.wallosmobile.strings.generated.resources.payment_methods_disa
 import com.grappim.wallosmobile.strings.generated.resources.payment_methods_empty
 import com.grappim.wallosmobile.strings.generated.resources.payment_methods_title
 import com.grappim.wallosmobile.strings.generated.resources.subscriptions_retry
+import com.grappim.wallosmobile.uikit.FabClearance
 import com.grappim.wallosmobile.uikit.WallosMobilePreviewTheme
+import com.grappim.wallosmobile.uikit.permission.LocalNetworkAllowEffect
 import com.grappim.wallosmobile.uikit.utils.PreviewWallosDarkLight
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.stringResource
@@ -61,6 +63,8 @@ fun PaymentMethodsScreen(
     // this screen — the first open and a return trip from the editor after an add/edit/delete — is
     // the refresh, since a covered Nav3 entry is disposed and this restarts on the way back to it.
     LaunchedEffect(Unit) { uiState.onRetryClick() }
+
+    LocalNetworkAllowEffect(onAllow = uiState.onRetryClick)
 
     PaymentMethodsContent(uiState = uiState, onPaymentMethodClick = onPaymentMethodClick)
 }
@@ -92,7 +96,15 @@ private fun PaymentMethodsList(
     onPaymentMethodClick: (id: Int, name: String, enabled: Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    LazyColumn(modifier = modifier, contentPadding = PaddingValues(SCREEN_PADDING)) {
+    LazyColumn(
+        modifier = modifier,
+        contentPadding = PaddingValues(
+            start = SCREEN_PADDING,
+            top = SCREEN_PADDING,
+            end = SCREEN_PADDING,
+            bottom = FabClearance
+        )
+    ) {
         items(items = uiState.items, key = { it.id }) { item ->
             PaymentMethodRow(
                 item = item,

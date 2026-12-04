@@ -1,0 +1,3 @@
+- The Subscriptions list now remembers its filter and sort between launches.
+- Allowing local network access now reloads the screen by itself, and the login's local network error has an Open settings button.
+- The last row of a list no longer sits under the + button.

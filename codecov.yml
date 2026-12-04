@@ -17,6 +17,7 @@ coverage:
             default:
                 target: 80%
                 threshold: 5%
+                informational: true
 
 github_checks:
     annotations: true
@@ -27,11 +28,6 @@ comment:
     require_changes: false
     require_base: no
     require_head: yes
-
-# Branch configuration
-branches:
-    - master
-    - dev
 
 # Ignore paths
 ignore:

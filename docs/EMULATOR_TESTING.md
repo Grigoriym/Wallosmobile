@@ -36,6 +36,12 @@ section and `docs/local-info.txt` — this file only covers the device side.
 - **An API 37 AVD does show the local-network prompt** ("Allow … to find, connect to, and determine
   the relative position of nearby devices?") on the first Connect to `http://10.0.2.2:8282`, and
   login waits behind it. Tap "Allow" by its dump bounds (2026-11-21, #140 verify).
+  The deny button's label is `Don’t allow` with a typographic apostrophe (U+2019); pass it to `ui.py tap` exactly as `ui.py list` prints it, not as
+  `"Don't allow"`. A fresh install (`adb uninstall` first) asks again (2026-11-23).
+  Once the prompt has been denied, `pm revoke` (even with `pm clear-permission-flags … user-set
+  user-fixed`) leaves it suppressed; `adb shell pm reset-permissions -p <pkg>` brings it back
+  without losing the login. The AVD really blocks `10.0.2.2` while it's off: requests time out
+  after ~10 s (2026-11-23).
 
 - **This machine can have a real phone (`SM-A920F`, a Samsung Galaxy A9 on Android 10) connected
   over USB**, and `adb`/an `installXxxDebug` task silently prefers it over the AVD whenever no
@@ -52,6 +58,12 @@ section and `docs/local-info.txt` — this file only covers the device side.
   `uiautomator dump`'s real-pixel `bounds` instead. Mixing scaled and unscaled
   coordinates mid-session is silent: no error, the tap just lands on whatever was
   underneath.
+- **An unfiltered Subscriptions list can look filtered.** The default sort is Next payment,
+  and on the real dataset every Inactive row has a past date, so the first screen is all
+  Inactive rows. Scroll *down* before concluding a status filter is on, or read the stored
+  criteria instead: `run-as com.grappim.wallosmobile.debug cat
+  files/datastore/wallos_storage.preferences_pb | strings`, key `subscriptions_criteria`
+  (absent = nothing saved). An agent-qa executor misread exactly this (2026-11-24).
 - **A `DateField`'s own placeholder** (e.g. "Next payment", "Start date" on the
   subscription editor) **is invisible to a dump text search while empty** — unlike a
   plain `OutlinedTextField`'s placeholder, which shows up fine. The transparent
