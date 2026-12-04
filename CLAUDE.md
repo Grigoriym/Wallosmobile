@@ -642,10 +642,10 @@ Naming follows MealieMobile: `FeatureUiState` / `uiState` (not Taiga's `FeatureS
   Filter and sort selections live in **`MutableStateFlow`s beside the UI state**, `combine`d with
   the DAO flow — one render path for "the criteria changed" and "a refresh arrived."
 - **A pick-one-of-many field is `ExposedDropdownMenuBox` + `ExposedDropdownMenu`** — the precedent
-  over a hand-rolled `ModalBottomSheet`. Both are *members* of `ExposedDropdownMenuBoxScope`,
-  resolved through the implicit receiver inside `ExposedDropdownMenuBox { }`'s content lambda —
-  there is no top-level symbol for either, so writing an `import` for one fails as an unresolved
-  reference. `BoxScope.matchParentSize()` is the same shape. A field that opens something other
+  over a hand-rolled `ModalBottomSheet`. Both are imported: `ExposedDropdownMenu` is an
+  *extension* on `ExposedDropdownMenuBoxScope` (androidx material3 1.5 / JetBrains 1.13 hid the
+  old member form, so a missing import fails as `Unresolved reference 'ExposedDropdownMenu'`),
+  while `menuAnchor` is still a scope *member* and has no import. A field that opens something other
   than the keyboard (this dropdown, a `DatePickerDialog`) needs a `readOnly = true`
   `OutlinedTextField` plus a transparent clickable overlay `Box` — `readOnly` alone still routes
   taps into text-cursor placement, not a click callback. Full pattern, plus the `LocalDate` ↔ UTC

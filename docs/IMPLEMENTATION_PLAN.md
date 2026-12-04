@@ -580,10 +580,11 @@ each — the same "fold three parameters into one state object" move `Subscripti
 already made, and what keeps the shared `PickerField` composable at four parameters instead of
 seven. `ExposedDropdownMenuBox`/`ExposedDropdownMenu` are new to the repo here — no
 dropdown/menu component existed before 7.6 — and are the precedent 7.7's edit form and Phase 5's
-catalog screens should reach for rather than a hand-rolled bottom sheet. Both are *members* of
-`ExposedDropdownMenuBoxScope`, resolved by the implicit receiver inside `ExposedDropdownMenuBox {
-}`'s content lambda — like `BoxScope.matchParentSize()`, there is no top-level symbol to import, and
-trying to import one fails.
+catalog screens should reach for rather than a hand-rolled bottom sheet. `ExposedDropdownMenu` is a
+top-level *extension* on `ExposedDropdownMenuBoxScope` and needs its own import — androidx
+material3 1.5 (JetBrains `material3` 1.13) hid the older scope-member form with
+`DeprecationLevel.HIDDEN`, so without the import it fails as an unresolved reference. `menuAnchor`
+is still a scope member, resolved by the implicit receiver with no import.
 
 Reusing `HtmlUnescaper` (CLAUDE.md's "Wire text needs unescaping" note) makes
 `feature:categories:mapper` the repo's **first cross-feature dependency**:
