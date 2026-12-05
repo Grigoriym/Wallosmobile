@@ -103,3 +103,45 @@ mechanism rather than re-deriving it.
   an API 36 AVD never asks). Turning the permission off in system settings stood in for the update.
 
 Delete each bullet as it's closed.
+
+## 6. Google Play adaptive quality standards (April 2027)
+
+Google Play post, 2026-11-18:
+[Google Play adaptive quality standards](https://developer.android.com/blog/posts/google-play-adaptive-quality-standards).
+Added by gregory, 2026-12-04. Applies only to the `gplay` flavor's Play listing; the `fdroid`
+flavor and its F-Droid listing are unaffected.
+
+**What Play will require from April 2027** (from the post; the tier checklists are summarised in the audit doc below):
+- **Tier 3, "Adaptive ready" — mandatory.** Fill the available display area with no letterboxing
+  or compatibility mode, and preserve state (scroll position, text input, media playback) across
+  rotation, fold/unfold and resizing, including multi-window. An app below this "will no longer be
+  able to publish or update on Google Play".
+- **3 foldable screenshots** on the Play listing, on top of the 2 phone ones, required for any
+  listing update. Already uploadable in Play Console (Grow > Store presence > Store listings).
+- **Target API 37** for new apps and updates, from August 2027. Already met: `targetSdk = "37"` in
+  `gradle/libs.versions.toml`.
+
+**Optional, for Play badging:** Tier 2 "Adaptive optimized" (responsive multi-pane layouts,
+external keyboard/mouse/trackpad/stylus support) and Tier 1 "Adaptive differentiated" (postures,
+multi-instance, etc.).
+
+**Audit, 2026-12-04:** `docs/issues/2026-12-04-play-adaptive-tier-3.md`. Tested on a tablet and
+a foldable AVD. Already passes: no letterboxing, typed text and list scroll survive
+rotation, fold/unfold and freeform resizing, and multi-window works. Two gaps, both in
+`SubscriptionEditorScreen.kt`: an open dropdown or date picker closes on any configuration change,
+and the editor's scroll position moves about 150 px. Split-screen on a foldable, Google's two named
+foldable emulators, and keyboard/mouse/stylus weren't driven. The doc has a 5-part fix plan, all S
+or S–M, awaiting gregory's review. Tier 2 gaps (single-pane everywhere, modal drawer at every
+width, no window size class) are listed there too, as a separate decision.
+
+**What to do:**
+1. Read the real checklists:
+   [Tier 3](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-3) and
+   [Tier 2](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-2).
+   Done 2026-12-04.
+2. Audit the app against Tier 3 on a tablet and a foldable AVD. Done 2026-12-04 (link above).
+   Next: the fix plan in that doc.
+3. Capture the foldable screenshots (folded and unfolded) for the Play listing.
+
+**Trigger:** before April 2027. Any Play release of the `gplay` flavor after that date is blocked
+until Tier 3 passes.
