@@ -998,9 +998,21 @@ build two ways — F-Droid's own scanner flags any Firebase catalog reference an
 files regardless of whether a given flavor actually pulls it in, and applying the Crashlytics
 plugin injects extra string resources into the build *for every flavor*, shifting resource IDs and
 cascading into a full APK diff even on fdroid. The fix has to be at the `apply(plugin = ...)` call
-itself, not just the dependency. WallosMobile has no F-Droid reproducible-build pipeline today, but
-the `fdroid` flavor exists and ships to F-Droid's own repo (M6), so the same trap is live here too
-— get the plugin gating right from the first commit rather than as a follow-up fix.
+itself, not just the dependency. F-Droid builds WallosMobile reproducibly: its metadata's
+`Binaries:` line points at our GitHub release `androidApp-fdroid-release.apk`, and a build ships
+only if F-Droid's own APK matches it byte for byte (signature copied over). So the same trap is live
+here too — get the plugin gating right from the first commit rather than as a follow-up fix.
+
+**R8 is pinned in the root `buildscript` classpath, ahead of AGP's bundled one** (`r8` in the
+catalog). R8 9.5.29 (AGP 9.5.3) gave two different dex outputs from identical inputs. Rerunning
+`minifyFdroidReleaseWithR8` alone flipped one method's parameter type about 1 run in 8. Our v1.2.0
+release and F-Droid's rebuild landed on different outcomes, and F-Droid's check failed (#177, full
+trace in `docs/issues/177-fdroid-build-not-reproducible.md`). On an AGP bump, drop the pin only once
+AGP's bundled R8 is at least the pinned version, and re-check determinism the same way:
+`--rerun` R8 30 times and expect a single `pg-map-id` (read with `strings` on `classes.dex`).
+`r8-determinism.yml` runs a 10-run version of the same check on every release PR (`release/*` →
+`master`). It doesn't run on ordinary PRs, so a flip from an AGP bump surfaces at release time
+rather than when the bump lands.
 
 **Mechanism, adapted to this repo's shape:**
 

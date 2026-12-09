@@ -1,5 +1,15 @@
 import org.gradle.api.artifacts.ProjectDependency
 
+// Overrides the R8 bundled with AGP; must be on the classpath ahead of AGP (see the `r8` catalog entry).
+buildscript {
+    repositories {
+        google()
+    }
+    dependencies {
+        classpath(libs.r8)
+    }
+}
+
 plugins {
     // this is necessary to avoid the plugins to be loaded multiple times
     // in each subproject's classloader
