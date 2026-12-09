@@ -1,0 +1,1 @@
+- Build fix so F-Droid can build and verify this release. Nothing changes in the app itself.
