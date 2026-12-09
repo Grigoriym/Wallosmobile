@@ -112,7 +112,9 @@ so nothing about 15.2–15.4's own mechanics needs to change.
 Android lint for both flavors, Kover XML to Codecov — details under Build commands) runs on push
 and PR to `dev` and `master`, so a fix committed onto a `release/vX.Y.Z` branch gets built too. It
 skips docs-only changes (`paths-ignore`). The `release-*.yml` workflows are the release automation
-(plan §3.9). None of them is a required status check.
+(plan §3.9). `r8-determinism.yml` runs only on a `release/*` → `master` PR: it reruns R8 on
+`fdroidRelease` ten times and fails if the output ever differs, since F-Droid's reproducible build
+breaks on a random R8 flip (#177, plan §3.10). None of them is a required status check.
 
 ## Shared skills and agents
 

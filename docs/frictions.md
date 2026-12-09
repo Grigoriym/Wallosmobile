@@ -242,3 +242,5 @@ deleted — see `/finalize`.
 - 2026-12-04 (Tier 3 audit): on the foldable AVD, `cmd device_state state 0` (fold) drops to the lock screen every time; `settings put system fold_lock_behavior_setting stay_awake_on_fold_key` didn't change that. `input keyevent 224` + `wm dismiss-keyguard` after each fold works.
 - 2026-12-04 (Tier 3 audit): `am start --windowingMode 6` put the *started* app in multi-window but left ours fullscreen; adb has no clean way to pair two tasks in split-screen. Covered resizing with tablet freeform instead.
 - 2026-12-04 (Tier 3 audit): `uiautomator dump` text reads `&amp;` for a literal `&` (XML escaping in `ui.py`'s output), which looked like an HtmlUnescaper bug until a screenshot showed `&`.
+- 2026-12-09 (#177): `gh run view <id> --log` printed nothing for a finished release run; `gh api repos/Grigoriym/Wallosmobile/actions/jobs/<job-id>/logs` returned the full log.
+- 2026-12-09 (#177): the low-memory killer took the app ~7 s after a cold boot of `Pixel_10a` (no AndroidRuntime FATAL; `lowmemorykiller: Kill … min watermark`) — looked like a crash. Waiting ~45 s after `sys.boot_completed` fixed it.
