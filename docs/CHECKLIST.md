@@ -108,7 +108,7 @@ Project/Privacy Policy buttons. Verified on-device. 21.3 closed 2026-08-13:
 `.github/workflows/guardrails.yml` now loops the five workflow YAML files through the same
 `js-yaml` parse CLAUDE.md documents as a manual check, failing the job on a parse error. Verified
 locally: all five real files parse clean, a deliberately-broken scratch copy fails with a non-zero
-exit. See 21.3's own `Note:` for the `Gate-change:` line this step's commit carries.
+exit. (Removed with `guardrails.yml` after v1.2.0 — plan §3.6.)
 21.1 closed 2026-08-12: `lintFdroidDebug` and
 `lintGplayDebug -PgplayBuild` now run as CI steps in `.github/workflows/ci.yml` right after
 "Run detekt and ktlint"; `androidApp/build.gradle.kts` gained a `lint { disable += ... }` block
@@ -430,10 +430,6 @@ There is no cross-module propagation gap to work around the way there is for And
   confirm it fires there too (the overlap that justifies the `:lint-rules` call above). Revert both
   scratch changes, confirm `./gradlew detekt ktlintCheck` (root) passes clean against the real
   codebase. Delete `docs/revisit.md` #1.
-
-  This step touches `config/detekt/detekt.yml` and `gradle/libs.versions.toml` — both
-  `TRIPWIRE_PATHS`; the commit needs a `Gate-change:` line (widening: a new active rule that can
-  fail real builds, plus new dependencies).
 
   ·  *Ref:* `lint-rules/build.gradle.kts` and `Quality.kt`'s `configureLinting()` for the parallel
   wiring shape; `io.nlopez.compose.rules:detekt`'s own jar
@@ -938,8 +934,7 @@ Kover-floor ones have each been settled twice, the certificate-trust one once (2
   the 2012 measured lines are Room's generated `*_Impl` classes at 0% (Kover cannot see the
   instrumented DAO suite) and the rest of the 0% is Composables, while the logic layers already sit
   at 82–100%. So a **whole-project floor is the wrong instrument** — it would gate on generated code;
-  a floor scoped to the logic modules is the real one, and setting it edits `kover { }` and costs a
-  `Gate-change:`. The Compose half is now dated rather than open-ended: M3's whole rendering surface
+  a floor scoped to the logic modules is the real one, and setting it edits `kover { }`. The Compose half is now dated rather than open-ended: M3's whole rendering surface
   is at 0%, so the first instrumented Compose test should cover the list screen's four derived states
   plus the two banners, and 3.3 has already paid the `androidDeviceTest` setup cost.
   **Decided on 2026-08-04: leave the coverage floor alone and stop revisiting it.** The user's reason

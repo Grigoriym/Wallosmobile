@@ -75,8 +75,7 @@ flavors (`gplay`, `fdroid`); [`CLAUDE.md`](CLAUDE.md) has the full command refer
 the extra property and secrets a real `gplay` or signed release build needs.
 
 CI runs both flavor assembles, `allTests`, detekt, ktlint and a Kover coverage upload to Codecov
-on every push and pull request to `dev` and `master`; a separate Guardrails workflow gates changes
-to build config and quality-gate files. `master` only advances through the release-automation
+on every push and pull request to `dev` and `master`. `master` only advances through the release-automation
 workflows — see `IMPLEMENTATION_PLAN.md` §3.9.
 
 ## Layout
