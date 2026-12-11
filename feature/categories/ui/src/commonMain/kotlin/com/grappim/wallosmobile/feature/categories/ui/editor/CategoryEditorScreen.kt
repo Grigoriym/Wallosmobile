@@ -41,6 +41,7 @@ import com.grappim.wallosmobile.strings.generated.resources.category_editor_titl
 import com.grappim.wallosmobile.strings.generated.resources.category_editor_title_edit
 import com.grappim.wallosmobile.uikit.WallosMobilePreviewTheme
 import com.grappim.wallosmobile.uikit.utils.PreviewWallosDarkLight
+import com.grappim.wallosmobile.uikit.utils.rememberRestoreFocusModifier
 import com.grappim.wallosmobile.uikit.widgets.network.LocalIsOffline
 import com.grappim.wallosmobile.utils.ui.ObserveAsEvents
 import kotlinx.collections.immutable.persistentListOf
@@ -97,7 +98,7 @@ private fun CategoryEditorContent(uiState: CategoryEditorUiState, modifier: Modi
         verticalArrangement = Arrangement.spacedBy(FIELD_SPACING)
     ) {
         OutlinedTextField(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().then(rememberRestoreFocusModifier()),
             value = uiState.name,
             onValueChange = uiState.onNameChange,
             label = { Text(stringResource(RString.category_editor_name)) },

@@ -42,6 +42,7 @@ import com.grappim.wallosmobile.strings.generated.resources.member_editor_title
 import com.grappim.wallosmobile.strings.generated.resources.member_editor_title_edit
 import com.grappim.wallosmobile.uikit.WallosMobilePreviewTheme
 import com.grappim.wallosmobile.uikit.utils.PreviewWallosDarkLight
+import com.grappim.wallosmobile.uikit.utils.rememberRestoreFocusModifier
 import com.grappim.wallosmobile.uikit.widgets.network.LocalIsOffline
 import com.grappim.wallosmobile.utils.ui.ObserveAsEvents
 import kotlinx.collections.immutable.persistentListOf
@@ -99,7 +100,7 @@ private fun HouseholdMemberEditorContent(uiState: HouseholdMemberEditorUiState, 
         verticalArrangement = Arrangement.spacedBy(FIELD_SPACING)
     ) {
         OutlinedTextField(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().then(rememberRestoreFocusModifier()),
             value = uiState.name,
             onValueChange = uiState.onNameChange,
             label = { Text(stringResource(RString.member_editor_name)) },
@@ -107,7 +108,7 @@ private fun HouseholdMemberEditorContent(uiState: HouseholdMemberEditorUiState, 
         )
 
         OutlinedTextField(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().then(rememberRestoreFocusModifier()),
             value = uiState.email,
             onValueChange = uiState.onEmailChange,
             label = { Text(stringResource(RString.member_editor_email)) },

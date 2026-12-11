@@ -79,6 +79,7 @@ import com.grappim.wallosmobile.uikit.generated.resources.wallosmobile_logo
 import com.grappim.wallosmobile.uikit.permission.rememberLocalNetworkPermissionRequest
 import com.grappim.wallosmobile.uikit.permission.rememberOpenAppSettings
 import com.grappim.wallosmobile.uikit.utils.PreviewWallosDarkLight
+import com.grappim.wallosmobile.uikit.utils.rememberRestoreFocusModifier
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
@@ -148,7 +149,7 @@ private fun LoginContent(uiState: LoginUiState, onCustomHeadersClick: () -> Unit
         )
 
         OutlinedTextField(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().then(rememberRestoreFocusModifier()),
             value = uiState.serverUrl,
             onValueChange = uiState.onServerUrlChange,
             label = { Text(stringResource(RString.login_server_url_label)) },
@@ -260,7 +261,8 @@ private fun CredentialFields(uiState: LoginUiState, focusManager: FocusManager) 
     OutlinedTextField(
         modifier = Modifier
             .fillMaxWidth()
-            .semantics { contentType = ContentType.Username },
+            .semantics { contentType = ContentType.Username }
+            .then(rememberRestoreFocusModifier()),
         value = uiState.username,
         onValueChange = uiState.onUsernameChange,
         label = { Text(stringResource(RString.login_username_label)) },
@@ -273,7 +275,8 @@ private fun CredentialFields(uiState: LoginUiState, focusManager: FocusManager) 
     OutlinedTextField(
         modifier = Modifier
             .fillMaxWidth()
-            .semantics { contentType = ContentType.Password },
+            .semantics { contentType = ContentType.Password }
+            .then(rememberRestoreFocusModifier()),
         value = uiState.password,
         onValueChange = uiState.onPasswordChange,
         label = { Text(stringResource(RString.login_password_label)) },
@@ -318,7 +321,7 @@ private fun TotpField(uiState: LoginUiState, focusManager: FocusManager) {
     )
 
     OutlinedTextField(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().then(rememberRestoreFocusModifier()),
         value = uiState.totpCode,
         onValueChange = uiState.onTotpCodeChange,
         label = { Text(stringResource(RString.login_totp_label)) },
@@ -338,7 +341,7 @@ private fun TotpField(uiState: LoginUiState, focusManager: FocusManager) {
 @Composable
 private fun ApiKeyField(uiState: LoginUiState, focusManager: FocusManager) {
     OutlinedTextField(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().then(rememberRestoreFocusModifier()),
         value = uiState.apiKey,
         onValueChange = uiState.onApiKeyChange,
         label = { Text(stringResource(RString.login_api_key_label)) },

@@ -51,6 +51,7 @@ import com.grappim.wallosmobile.strings.generated.resources.payment_method_edito
 import com.grappim.wallosmobile.strings.generated.resources.payment_method_editor_title_edit
 import com.grappim.wallosmobile.uikit.WallosMobilePreviewTheme
 import com.grappim.wallosmobile.uikit.utils.PreviewWallosDarkLight
+import com.grappim.wallosmobile.uikit.utils.rememberRestoreFocusModifier
 import com.grappim.wallosmobile.uikit.widgets.network.LocalIsOffline
 import com.grappim.wallosmobile.utils.ui.ObserveAsEvents
 import kotlinx.collections.immutable.persistentListOf
@@ -118,7 +119,7 @@ private fun PaymentMethodEditorContent(
         verticalArrangement = Arrangement.spacedBy(FIELD_SPACING)
     ) {
         OutlinedTextField(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().then(rememberRestoreFocusModifier()),
             value = uiState.name,
             onValueChange = uiState.onNameChange,
             label = { Text(stringResource(RString.payment_method_editor_name)) },
@@ -132,7 +133,7 @@ private fun PaymentMethodEditorContent(
         )
 
         OutlinedTextField(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().then(rememberRestoreFocusModifier()),
             value = uiState.iconUrl,
             onValueChange = uiState.onIconUrlChange,
             label = { Text(stringResource(RString.payment_method_editor_icon_url)) },

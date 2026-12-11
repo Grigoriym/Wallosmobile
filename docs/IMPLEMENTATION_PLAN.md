@@ -2799,6 +2799,20 @@ is that.
   position by its own height. Only a position within that height of the bottom moves, so test near
   the bottom, not at a random middle. To diagnose, log `snapshotFlow { value to maxValue }` across
   the change: a dip in `maxValue` on the first frame is the signature.
+- **Every free-typing text field carries `rememberRestoreFocusModifier()` (`uikit`)** (29.3, Play
+  Tier 3 "keyboard state"): Compose doesn't restore focus, so without it a rotation or fold keeps
+  the typed text but closes the keyboard. The read-only picker and date fields don't take it. It
+  ignores a focus loss while the lifecycle is below `STARTED`: the activity saves `true` after
+  `onStop`, teardown then reports the focused node as unfocused, and the Nav3 entry's
+  `SaveableStateHolder` saves again on disposal, so without the check that late `false` is what
+  comes back. Consequence: a field focused when the app went to the background gets focus back
+  after process death, and so does one whose keyboard was dismissed with Back. Test shape: a
+  `SaveableStateHolder` key leaving and re-entering composition with the lifecycle dropped to
+  `CREATED` first (`SubscriptionEditorFocusRestorationTest`, a device test — no `jvm()` target
+  here for a Compose host test). Device check: `dumpsys input_method | grep mInputShown` before
+  and after rotating. Typing with `adb shell input text`/`keyevent` while nothing is focused takes
+  the window out of touch mode, and Compose then focuses the first field after a rotation on its
+  own (on `dev` too) — tap a field first.
 - **Read a `SavedStateHandle` key before anything starts writing it, not after.** A form that
   persists itself via `_uiState.onEach { savedStateHandle[KEY] = … }.launchIn(viewModelScope)` in
   `init` writes its *first* entry the moment that line runs — `viewModelScope`'s dispatcher is

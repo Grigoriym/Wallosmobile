@@ -88,6 +88,7 @@ import com.grappim.wallosmobile.strings.generated.resources.subscription_editor_
 import com.grappim.wallosmobile.strings.generated.resources.subscription_editor_url
 import com.grappim.wallosmobile.uikit.WallosMobilePreviewTheme
 import com.grappim.wallosmobile.uikit.utils.PreviewWallosDarkLight
+import com.grappim.wallosmobile.uikit.utils.rememberRestoreFocusModifier
 import com.grappim.wallosmobile.uikit.widgets.network.LocalIsOffline
 import com.grappim.wallosmobile.utils.ui.ObserveAsEvents
 import kotlinx.collections.immutable.ImmutableList
@@ -152,7 +153,7 @@ internal fun SubscriptionEditorContent(
         verticalArrangement = Arrangement.spacedBy(FIELD_SPACING)
     ) {
         OutlinedTextField(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().then(rememberRestoreFocusModifier()),
             value = uiState.name,
             onValueChange = uiState.onNameChange,
             label = { Text(stringResource(RString.subscription_editor_name)) },
@@ -160,7 +161,7 @@ internal fun SubscriptionEditorContent(
         )
 
         OutlinedTextField(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().then(rememberRestoreFocusModifier()),
             value = uiState.price,
             onValueChange = uiState.onPriceChange,
             label = { Text(stringResource(RString.subscription_editor_price)) },
@@ -172,7 +173,7 @@ internal fun SubscriptionEditorContent(
 
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(FIELD_SPACING)) {
             OutlinedTextField(
-                modifier = Modifier.weight(FREQUENCY_WEIGHT),
+                modifier = Modifier.weight(FREQUENCY_WEIGHT).then(rememberRestoreFocusModifier()),
                 value = uiState.frequency,
                 onValueChange = uiState.onFrequencyChange,
                 label = { Text(stringResource(RString.subscription_editor_frequency)) },
@@ -211,14 +212,14 @@ internal fun SubscriptionEditorContent(
         )
 
         OutlinedTextField(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().then(rememberRestoreFocusModifier()),
             value = uiState.notes,
             onValueChange = uiState.onNotesChange,
             label = { Text(stringResource(RString.subscription_editor_notes)) }
         )
 
         OutlinedTextField(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().then(rememberRestoreFocusModifier()),
             value = uiState.url,
             onValueChange = uiState.onUrlChange,
             label = { Text(stringResource(RString.subscription_editor_url)) },
@@ -242,7 +243,7 @@ internal fun SubscriptionEditorContent(
 
         if (uiState.notify) {
             OutlinedTextField(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().then(rememberRestoreFocusModifier()),
                 value = uiState.notifyDaysBefore,
                 onValueChange = uiState.onNotifyDaysBeforeChange,
                 label = { Text(stringResource(RString.subscription_editor_notify_days_before)) },
@@ -307,7 +308,7 @@ private fun LogoSection(
         )
 
         OutlinedTextField(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().then(rememberRestoreFocusModifier()),
             value = logoUrl,
             onValueChange = onLogoUrlChange,
             label = { Text(stringResource(RString.subscription_editor_logo_url)) },

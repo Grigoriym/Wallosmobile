@@ -37,6 +37,7 @@ import com.grappim.wallosmobile.strings.generated.resources.subscriptions_retry
 import com.grappim.wallosmobile.uikit.WallosMobilePreviewTheme
 import com.grappim.wallosmobile.uikit.permission.LocalNetworkAllowEffect
 import com.grappim.wallosmobile.uikit.utils.PreviewWallosDarkLight
+import com.grappim.wallosmobile.uikit.utils.rememberRestoreFocusModifier
 import com.grappim.wallosmobile.uikit.widgets.network.LocalIsOffline
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -86,7 +87,7 @@ private fun ProfileForm(uiState: ProfileUiState, modifier: Modifier = Modifier) 
         verticalArrangement = Arrangement.spacedBy(FIELD_SPACING)
     ) {
         OutlinedTextField(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().then(rememberRestoreFocusModifier()),
             value = uiState.budget,
             onValueChange = uiState.onBudgetChange,
             label = { Text(stringResource(RString.profile_budget)) },
@@ -95,7 +96,7 @@ private fun ProfileForm(uiState: ProfileUiState, modifier: Modifier = Modifier) 
         )
 
         OutlinedTextField(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().then(rememberRestoreFocusModifier()),
             value = uiState.periodBudget,
             onValueChange = uiState.onPeriodBudgetChange,
             label = { Text(stringResource(RString.profile_period_budget)) },
