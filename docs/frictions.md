@@ -253,3 +253,4 @@ deleted — see `/finalize`.
 - 2026-12-11 (29.4): `adb logcat -c` left the events buffer intact, so an old `wm_on_create_called` line read as a relaunch from the action under test; `-b events -c` is needed.
 - 2026-12-11 (29.4): a grep for screens lacking `LazyColumn` matched a code comment ("rather than a `LazyColumn`") and reported none; grepping `LazyColumn(` with the paren found the four.
 - 2026-12-11 (29.4): in split screen, `uiautomator dump` returned only the focused partner app's window, so the app's rows came back empty; screenshots were the check there.
+- 2026-12-11 (29.5): SystemUI demo mode's `network -e wifi show` alone left "no internet" `!` marks on the Wi-Fi icons; `-e fully true` was needed, and the AVD still draws two Wi-Fi icons (`-e mobile hide` doesn't remove the second).

@@ -55,7 +55,10 @@ N" trigger and launch the step immediately. Corrected 2026-08-11.
 4. Commit, push to a branch, and open a PR into `dev` — subject `0.N — short title`, body listing
    the deltas that aren't obvious from the diff (same content a direct-push commit message would
    have carried). **Then stop — the user merges it and reports back if something broke.** Don't
-   background-watch CI for it (`gh pr checks --watch` or otherwise): asked and declined
+   background-watch CI for it (`gh pr checks --watch` or otherwise). **One task, one PR — never a
+second PR stacked on an open one.** If more work for the same session's task turns up while its PR
+is open, commit it onto that PR's branch. A stacked PR conflicts the moment the first is
+squash-merged (#187 on #186, 2026-12-11; the user: "you have one task do it in one PR"). Asked and declined
    2026-08-14, in the same breath as asking for PRs at all — the user merges, watching costs
    usage for no benefit. One commit still lands on `dev` per step; the PR is a checkpoint before it
    lands, not a batching mechanism.
