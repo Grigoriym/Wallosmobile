@@ -920,7 +920,7 @@ here calls (grepped). What does carry over:
   near the bottom (above the transient max), so that check used value 1118, not the middle.
   Custom headers wasn't driven: it sits in `LoginBranch`'s own scaffold, already `isVisible = true`.
 
-- [x] **29.3 — Restore keyboard focus after recreation (optional, M — ask gregory first)**
+- [x] **29.3 — Restore keyboard focus after recreation (M — approved by gregory 2026-12-11)**
   Not in the audit; Taiga's gap 4. Compose doesn't restore focus, so the keyboard closes on every
   rotation (typed text stays). Tier 3 names "keyboard state" as state to keep, but Google's
   `T-Config_State` steps only check text. If done, port Taiga's `rememberRestoreFocusModifier`
