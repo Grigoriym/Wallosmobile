@@ -11,8 +11,8 @@ M8 `4/4` — **M8 done** · M9 `9/9` — **M9 done** · M10 `9/9` — **M10 done
 M15 `4/4` — **M15 done** · M16 `5/5` — **M16 done** · M17 `8/8` — **M17 done** · M18 `2/2` —
 **M18 done** · M19 `2/2` — **M19 done** · M20 `4/4` — **M20 done** · M21 `3/3` — **M21 done** ·
 M22 `1/1` — **M22 done** · M23 `1/1` — **M23 done** · M24 `1/1` — **M24 done** · M25 `1/1` —
-**M25 done** · M26 `1/1` — **M26 done** · M27 `5/5` — **M27 done** · M28 `11/11` — **M28 done** · M29 `3/5`
-**Current step:** 29.4 (Tier 3 sign-off pass). Previously: 29.3 done 2026-12-11 — `rememberRestoreFocusModifier` on every free-typing field, so the keyboard comes back after a rotation or fold. Before that: 29.2 done 2026-12-11 — the shell's top bar is always laid out, so a restored `verticalScroll` isn't clamped by a 64 dp-taller first frame. Before that: 29.1 done 2026-12-11 — picker open flags `rememberSaveable`, device test plus a tablet rotation pass. Before that: M28 (custom request headers, plan §4.5b) done 2026-10-27, all eight steps on one branch/PR; 28.8's device pass confirmed both login paths with and without the header, logos, the Settings edit and no regression on `:8282`. 28.9 (2026-10-28, user review of PR #107) moved the login-screen header editing onto the Settings screen, opened from a login button; 28.10 (2026-10-30) added Android 17's `ACCESS_LOCAL_NETWORK`, found by testing that PR on a real phone; 28.11 moved `Json` into DI. Previously: M27 done 2026-08-15. 27.5 closed
+**M25 done** · M26 `1/1` — **M26 done** · M27 `5/5` — **M27 done** · M28 `11/11` — **M28 done** · M29 `4/7`
+**Current step:** 29.6/29.7 await gregory's go-ahead (29.5 needs only him). Previously: 29.4 done 2026-12-11 — Tier 3 sign-off pass on the tablet and both foldables; findings 8–11 pass, two new gaps (four screens that don't scroll, and 29.3's focus restore moving the scroll). Before that: 29.3 done 2026-12-11 — `rememberRestoreFocusModifier` on every free-typing field, so the keyboard comes back after a rotation or fold. Before that: 29.2 done 2026-12-11 — the shell's top bar is always laid out, so a restored `verticalScroll` isn't clamped by a 64 dp-taller first frame. Before that: 29.1 done 2026-12-11 — picker open flags `rememberSaveable`, device test plus a tablet rotation pass. Before that: M28 (custom request headers, plan §4.5b) done 2026-10-27, all eight steps on one branch/PR; 28.8's device pass confirmed both login paths with and without the header, logos, the Settings edit and no regression on `:8282`. 28.9 (2026-10-28, user review of PR #107) moved the login-screen header editing onto the Settings screen, opened from a login button; 28.10 (2026-10-30) added Android 17's `ACCESS_LOCAL_NETWORK`, found by testing that PR on a real phone; 28.11 moved `Json` into DI. Previously: M27 done 2026-08-15. 27.5 closed
 2026-08-15: device pass on `Medium_Phone_API_36.1`. Enabled TalkBack
 (`com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService`, found via
 `dumpsys package`'s Service Resolver Table — see `docs/EMULATOR_TESTING.md`) and, since a headless
@@ -936,7 +936,7 @@ here calls (grepped). What does carry over:
   lifecycle check. On `Pixel_Tablet`: keyboard closed on rotation with `dev`'s build, stayed up with
   this one, for Name and for Notes (scrolled) through two rotations.
 
-- [ ] **29.4 — Tier 3 sign-off pass (audit findings 8–11, M)**
+- [x] **29.4 — Tier 3 sign-off pass (audit findings 8–11, M)**
   Depends on 29.1, 29.2 (and 29.3 if done). Taiga's step 5 recipe: a 4:3-ish foldable AVD ("7.6in
   Foldable" profile; headless `emu fold` doesn't shrink it, so fold = `wm size` to the folded
   half), the Pixel 9 Pro Fold AVD (~1:1), tablet desktop windowing (`dumpsys activity service
@@ -948,12 +948,36 @@ here calls (grepped). What does carry over:
   keyboard attach fails, propose Option B as its own step.
   *Verify:* pass/fail per screen and per test ID recorded in the audit doc.
 
+  Note: done 2026-12-11; tables in the audit's "Sign-off pass". Findings 8–11 pass, and Option B
+  isn't needed. An AVD always reports `keyboard=qwerty`, so attaching a keyboard recreated
+  nothing, and a real phone's recreation is the same path rotation already covers. Two new fails:
+  four screens with no `verticalScroll` are cut off in landscape at phone height (gap 12, 29.6),
+  and 29.3's focus restore scrolls back to a focused field that was scrolled off screen (gap 13,
+  29.7, checked against the commit before 29.3). The 4:3 device is the "7.6in Foldable" AVD. A mouse test
+  needed a `uinput` mouse, because `input mouse` sends no button and a drag selects nothing.
+
 - [ ] **29.5 — Foldable screenshots for the Play listing (S, needs gregory to upload)**
   Depends on 29.4. Play wants a 1:1 unfolded, a 4:3 landscape unfolded and a 10:16 portrait folded
   shot, each side 960–3840 px. Taiga's recipe: exact ratios via `wm size` (`2208x2208`,
   `2360x1770`, `1105x1768`), SystemUI demo mode, `screencap` converted with
   `ffmpeg -pix_fmt rgb24` (Play wants 24-bit PNG). Close revisit #6 when done.
   *Verify:* gregory has uploaded the 3 screenshots in Play Console.
+
+- [ ] **29.6 — Scroll the four fixed-item screens (audit gap 12, S — proposed, needs gregory's go-ahead)**
+  `verticalScroll(rememberScrollState())` on the `Column` of `SettingsScreen`, `AboutScreen`,
+  `InterfaceScreen` and `StartDestinationScreen`. Fails `T-Config_Orientation` and
+  `T-Multi-Window_Functionality` without it: in folded landscape Settings' Log Out is unreachable.
+  *Verify:* on the "7.6in Foldable" AVD folded landscape (`wm size 884x2208`, rotation 1), each screen
+  scrolls to its last item. Then one rotation with the screen scrolled to the bottom keeps it.
+
+- [ ] **29.7 — Focus restore vs scroll position (audit gap 13, S–M — needs gregory's decision)**
+  29.3's `rememberRestoreFocusModifier` (`uikit/.../utils/RestoreFocus.kt`) refocuses a field after
+  restore, and a focused text field brings itself into view, so a field scrolled off screen pulls
+  the editor back to it. Either restore focus only when the field was visible when state was
+  saved, or remove the restore (the keyboard then closes on rotation again, which Google's
+  `T-Config_State` steps don't check). Decide which first.
+  *Verify:* on the tablet from a fresh launch: type in Name, scroll it off screen, rotate; the top
+  row's bounds don't move. Then 29.3's own check (a visible focused field keeps the keyboard).
 
 ---
 

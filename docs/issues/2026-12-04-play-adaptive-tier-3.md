@@ -1,11 +1,11 @@
 # 2026-12-04 — Google Play adaptive quality standards: Tier 3 audit
 
-**Status:** Awaiting decision
+**Status:** Option A done; the sign-off pass (29.4) found gaps 12 and 13, awaiting decision
 **Link:** `docs/revisit.md` §6;
 [Google Play post](https://developer.android.com/blog/posts/google-play-adaptive-quality-standards),
 [Tier 3 checklist](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-3),
 [Tier 2 checklist](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-2)
-**Updated:** 2026-12-04
+**Updated:** 2026-12-11
 
 ## Report
 
@@ -95,19 +95,90 @@ for this audit: outer screen 1080×2424, inner 2076×2152). Build: `gplay` debug
    (four rotations) and the foldable (fold/unfold at value 1118); the currency and payment-method
    editors hold in phone landscape; category and household-member don't scroll there.
 
-### Not tested
+### Not tested in the audit (driven in 29.4)
 
 8. **Split-screen on the foldable.** `am start --windowingMode 6` put Settings into multi-window
    but left the app fullscreen, and adb has no clean way to pair two tasks. Tablet freeform
    resizing covered the same configuration changes.
+   **Done 2026-12-11 (29.4):** on the tablet instead (Meta+Ctrl+Left, Chrome as the other app).
+   Passes, see the table below.
 9. **Google's two named foldable emulators (1:1 and 4:3 inner display).** Only Pixel 9 Pro Fold
    was used. Its inner display is close to 1:1 (2076×2152).
+   **Done 2026-12-11 (29.4):** Pixel 9 Pro Fold as the 1:1 device, and an AVD on the "7.6in
+   Foldable" profile (1768×2208, about 4:5) as the 4:3 one. The SDK has no exact 4:3 profile.
 10. **External keyboard attach/detach, mouse/trackpad, stylus.** The manifest declares no
     `configChanges`, so attaching a keyboard (`keyboard|keyboardHidden`) recreates the Activity.
     Findings 2–3 say state comes through that, but it hasn't been driven. Whether Play counts an
     Activity recreation as the "relaunch" `T-Keyboard_Input` forbids is an open question.
+    **Done 2026-12-11 (29.4):** passes. The open question can't be settled on an emulator: every
+    AVD reports `keyboard=qwerty` even with `hw.keyboard=no` (the emulator's own key device), so
+    attaching a `uinput` keyboard changed no configuration and recreated nothing (`wm_relaunch`
+    absent from the events log) on the tablet or the 4:3 foldable. A real phone would go from
+    `nokeys` to `qwerty` and recreate. That's the same path as a rotation, which keeps text and
+    focus. No sign that Option B is needed, so it isn't proposed.
 11. **Desktop minimize/restore and maximize/restore.** These are the same Activity-recreation path
     as a resize. Not driven separately.
+    **Done 2026-12-11 (29.4):** passes, see the table below.
+
+### Sign-off pass (29.4, 2026-12-11)
+
+Build: `gplay` debug from `dev` at `fcdac27` (29.1–29.3 in). Devices: `Pixel_Tablet` (API 36,
+2560×1600), `Pixel_9_Pro_Fold` (API 36, 1:1 inner, folded with `cmd device_state state 0`) and
+a "7.6in Foldable" AVD (API 36, folded with `wm size 884x2208`). Each run started from
+a fresh launch (`force-stop`, then a launcher intent), so the first change was the first recreation
+of the process. A check compares the top row's bounds in a `uiautomator` dump before and after,
+plus the field text, `focused` node and `mInputShown`.
+
+Chains run per screen: fold → unfold → fold, rotate → rotate back, unfold then rotate, rotate then
+fold, fold then rotate (`T-Config_State` and `T-Config_Combinations`). On the tablet: rotation,
+desktop window, resize then rotate, maximize → restore, minimize → reopen from the launcher, split
+screen with two divider drags and a rotation.
+
+| Screen | Tablet | 1:1 foldable | 4:3 foldable | Result |
+|---|---|---|---|---|
+| Dashboard | fits, nothing to scroll | kept | kept, or clamped where it all fits | Pass |
+| Subscriptions | kept through every change | kept | kept | Pass |
+| Editor, nothing focused | kept | kept | kept | Pass |
+| Editor, a field focused and scrolled off screen | jumps back to the field | jumps back | jumps back | **Fail, finding 13** |
+| Editor text | kept everywhere | kept | kept | Pass |
+| Settings | fits | **cut off** folded landscape | **cut off** folded landscape | **Fail, finding 12** |
+| Interface, Startup screen, About | fit | not checked | **cut off** folded landscape | **Fail, finding 12** |
+
+| Test ID | Result |
+|---|---|
+| `T-Config_Orientation` | Fails on finding 12: four screens can't be fully used in landscape at phone height. No letterboxing anywhere. |
+| `T-Config_State` | Fails on finding 13. Everything else keeps scroll and text. |
+| `T-Config_Combinations` | As `T-Config_State`. |
+| `T-Multi-Window_Functionality` | Split screen and desktop windows pass on the tablet. Finding 12 applies to any short window. |
+| `T-Keyboard_Input` | Pass: typing, attach and detach keep text and focus (finding 10). |
+| `T-Mouse_Trackpad_Basic` | Pass: click focuses and places the cursor, drag selects text, wheel scrolls, the pointer is an I-beam over text fields. |
+| `T-Stylus_Basic`, `T-Stylus_Text_Input` | Pass: a stylus tap focuses a field. With `stylus_handwriting_enabled`, Gboard opened its handwriting toolbar and strokes came in as text. |
+
+A Dashboard or editor offset that drops after a change to a size where everything fits isn't
+counted as a fail. There's nothing to scroll at that size, so the value is clamped to 0, and going
+back doesn't restore it. Maximizing the editor's desktop window does the same.
+
+### Gaps found in the sign-off pass
+
+12. **Four screens don't scroll, so they're cut off in landscape at phone height.**
+    `SettingsScreen.kt:93`, `AboutScreen.kt`, `InterfaceScreen.kt` and `StartDestinationScreen.kt`
+    are plain `Column`s with no `verticalScroll`. Folded landscape (the 4:3 foldable at 884 px,
+    the 1:1 foldable's outer display at 1080 px) cuts Settings off after Profile or About. Trusted
+    certificates, Server, Custom headers and Log Out can't be reached. Interface loses the
+    crash-reporting row, Startup screen the options after Categories, and About its Privacy Policy
+    and Report an issue buttons. Any phone in landscape does the same. Not seen in the audit,
+    which ran on screens tall enough to fit them. Fix: `verticalScroll(rememberScrollState())` on
+    each `Column`. S.
+13. **A focused field scrolled off screen pulls the editor back to it after any change.** If a
+    field has focus (keyboard up, or hidden with Back) and the user scrolls it out of view, the
+    next rotation, fold or resize scrolls the editor back to that field. 29.3's
+    `rememberRestoreFocusModifier` calls `requestFocus()` after restore, and a focused text field
+    brings itself into view. Confirmed against the commit before 29.3 (`a79b8a3`) on the 4:3
+    foldable: there the same steps kept the scroll position and dropped the focus. Same result
+    with nothing focused on the current build (scroll kept). The tablet, the 1:1 and the 4:3
+    foldable all reproduce it. So 29.3 traded a scroll check for keyboard state. Options: restore
+    focus only if the field was on screen when the state was saved, or drop 29.3's restore and
+    accept the closed keyboard, which `T-Config_State`'s steps don't check. Needs gregory's call.
 
 ### Tier 2 (optional, for the badge): known gaps
 
@@ -212,7 +283,8 @@ structural bugs don't apply here: the shell is drawer-only, and nothing calls `N
 29.3 was done the same day: the keyboard now comes back after a rotation or fold (plan §7.1).
 For 29.4 to judge: after that restore the cursor sits at the start of the text, not where it was.
 The fields take a `String`, so the selection isn't kept. The text and the keyboard are, and
-`T-Config_State` only checks text.
+`T-Config_State` only checks text. 29.4 saw the cursor at the start after a restore and didn't
+count it as a fail. 29.4 also found that the same restore costs a scroll position (gap 13).
 
 Side note, not a Tier 3 blocker: `MainActivity.onCreate` calls
 `appUpdateChecker.checkAndRequestUpdate(this)` on every recreation, so each rotation or fold runs a
