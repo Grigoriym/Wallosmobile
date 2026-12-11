@@ -11,8 +11,8 @@ M8 `4/4` — **M8 done** · M9 `9/9` — **M9 done** · M10 `9/9` — **M10 done
 M15 `4/4` — **M15 done** · M16 `5/5` — **M16 done** · M17 `8/8` — **M17 done** · M18 `2/2` —
 **M18 done** · M19 `2/2` — **M19 done** · M20 `4/4` — **M20 done** · M21 `3/3` — **M21 done** ·
 M22 `1/1` — **M22 done** · M23 `1/1` — **M23 done** · M24 `1/1` — **M24 done** · M25 `1/1` —
-**M25 done** · M26 `1/1` — **M26 done** · M27 `5/5` — **M27 done** · M28 `11/11` — **M28 done** · M29 `0/5`
-**Current step:** 29.1 (Tier 3: picker open-state survives recreation). Previously: M28 (custom request headers, plan §4.5b) done 2026-10-27, all eight steps on one branch/PR; 28.8's device pass confirmed both login paths with and without the header, logos, the Settings edit and no regression on `:8282`. 28.9 (2026-10-28, user review of PR #107) moved the login-screen header editing onto the Settings screen, opened from a login button; 28.10 (2026-10-30) added Android 17's `ACCESS_LOCAL_NETWORK`, found by testing that PR on a real phone; 28.11 moved `Json` into DI. Previously: M27 done 2026-08-15. 27.5 closed
+**M25 done** · M26 `1/1` — **M26 done** · M27 `5/5` — **M27 done** · M28 `11/11` — **M28 done** · M29 `1/5`
+**Current step:** 29.2 (Tier 3: editor scroll position through rotation and fold). Previously: 29.1 done 2026-12-11 — picker open flags `rememberSaveable`, device test plus a tablet rotation pass. Before that: M28 (custom request headers, plan §4.5b) done 2026-10-27, all eight steps on one branch/PR; 28.8's device pass confirmed both login paths with and without the header, logos, the Settings edit and no regression on `:8282`. 28.9 (2026-10-28, user review of PR #107) moved the login-screen header editing onto the Settings screen, opened from a login button; 28.10 (2026-10-30) added Android 17's `ACCESS_LOCAL_NETWORK`, found by testing that PR on a real phone; 28.11 moved `Json` into DI. Previously: M27 done 2026-08-15. 27.5 closed
 2026-08-15: device pass on `Medium_Phone_API_36.1`. Enabled TalkBack
 (`com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService`, found via
 `dumpsys package`'s Service Resolver Table — see `docs/EMULATOR_TESTING.md`) and, since a headless
@@ -893,13 +893,17 @@ here calls (grepped). What does carry over:
   earlier one. A once-per-process bug looks screen-specific otherwise.
 - Its device recipes, reused by 29.4/29.5 rather than re-derived.
 
-- [ ] **29.1 — Picker open-state survives a configuration change (audit finding 6, S)**
+- [x] **29.1 — Picker open-state survives a configuration change (audit finding 6, S)**
   `rememberSaveable` for `PickerField`'s `isExpanded` and `DateField`'s `isOpen`
   (`SubscriptionEditorScreen.kt`). Check that `rememberDatePickerState` isn't recreated when
   `isOpen` flips, so a date picked inside the open dialog survives too.
   *Verify:* a `feature:subscriptions:ui` `androidDeviceTest` with `StateRestorationTester` (open
   the picker → `emulateSavedInstanceStateRestore()` → still shown), failing before the change.
   Then on the tablet AVD from a fresh launch: open each picker, resize, still open.
+
+  Note: done 2026-12-11. `rememberDatePickerState` is `rememberSaveable` inside Material 3, so no
+  saver of our own; the device test also covers a picked-but-unconfirmed day. On `Pixel_Tablet`,
+  rotation as the resize: all seven pickers stayed open, and both date drafts were kept.
 
 - [ ] **29.2 — Editor scroll position kept through rotation and fold (audit finding 7, S–M)**
   Depends on 29.1 (same file). Cause first: repeat the tablet rotation with no field focused. If

@@ -244,3 +244,4 @@ deleted — see `/finalize`.
 - 2026-12-04 (Tier 3 audit): `uiautomator dump` text reads `&amp;` for a literal `&` (XML escaping in `ui.py`'s output), which looked like an HtmlUnescaper bug until a screenshot showed `&`.
 - 2026-12-09 (#177): `gh run view <id> --log` printed nothing for a finished release run; `gh api repos/Grigoriym/Wallosmobile/actions/jobs/<job-id>/logs` returned the full log.
 - 2026-12-09 (#177): the low-memory killer took the app ~7 s after a cold boot of `Pixel_10a` (no AndroidRuntime FATAL; `lowmemorykiller: Kill … min watermark`) — looked like a crash. Waiting ~45 s after `sys.boot_completed` fixed it.
+- 2026-12-11 (29.1): `for x in $(find …androidTest-results -name '*.xml')` split the result file name, which is `TEST-<AVD>(AVD) - <api>.xml` with spaces and parens. `find -print0 | while IFS= read -r -d ''` worked.

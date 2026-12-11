@@ -71,8 +71,11 @@ section and `docs/local-info.txt` — this file only covers the device side.
   `DatePickerDialog`) seems to swallow that semantics node. Compute the field's centre
   from the screenshot or from neighboring fields' spacing instead of trusting an empty
   grep.
-- **`DatePickerDialog`'s calendar day is a `content-desc`** ("Friday, August 14, 2026"),
-  not the visible digit's `text` — grep the digit and you'll hit the wrong node.
+- **`DatePickerDialog`'s calendar day is labelled by its full date** ("Friday, August 14, 2026"),
+  not the visible digit — grep the digit and you'll hit the wrong node. Since JetBrains material3
+  1.10 (seen 2026-12-11, 29.1) that string is the node's `text`, not `content-desc`; grep for
+  both. The dump's `selected` attribute stays `false` on a picked day, so confirm a pick by
+  pressing OK and reading the field in a screenshot.
 - **An `ExposedDropdownMenuBox` anchor's clickable region is the whole field box**, label
   to bottom border, not a narrow strip around the value.
 - **Setup/login screen fields grow mid-flow**: a cleartext-HTTP warning and an SSO
