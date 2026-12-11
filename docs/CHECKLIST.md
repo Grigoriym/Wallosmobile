@@ -964,7 +964,7 @@ here calls (grepped). What does carry over:
   *Verify:* gregory has uploaded the 3 screenshots in Play Console.
   Note: shots taken 2026-12-11 on the "7.6in Foldable" AVD, dark mode, real dataset: Dashboard at
   `2208x2208`, Subscriptions scrolled to active rows at `2208x1656` (4:3 at the device's own width),
-  Netflix's detail at `1105x1768`. Rows avoided on purpose: the `jjjjnj` test row (its logo looks
+  Netflix's detail at `1105x1768`. Files: `art/play-foldable/`. Rows avoided on purpose: the `jjjjnj` test row (its logo looks
   like a photographed document) and any detail paid by the second household member (a real first
   name); the Netflix detail shows the instance's own username as "Paid by". Subscription 32 was
   renamed "Mullvad VPN qwe" → "Mullvad VPN" (typo already in the original dataset). Demo mode draws
