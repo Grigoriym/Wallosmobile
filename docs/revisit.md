@@ -140,7 +140,7 @@ width, no window size class) are listed there too, as a separate decision.
    [Tier 2](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-2).
    Done 2026-12-04.
 2. Audit the app against Tier 3 on a tablet and a foldable AVD. Done 2026-12-04 (link above).
-   Next: the fix plan in that doc.
+   Next: the fix plan, decomposed as M29 in `docs/CHECKLIST.md` (2026-12-11).
 3. Capture the foldable screenshots (folded and unfolded) for the Play listing.
 
 **Trigger:** before April 2027. Any Play release of the `gplay` flavor after that date is blocked

@@ -195,4 +195,12 @@ and the listing.
 
 ## Decision
 
-Pending: gregory reviews the plan.
+Option A approved by gregory, 2026-12-11. Decomposed as M29 in `docs/CHECKLIST.md`: parts 1–2
+are 29.1–29.2, parts 3–4 are merged into the 29.4 sign-off pass, part 5 is 29.5. 29.3 (restore
+keyboard focus after recreation, optional) was added from TaigaMobileNova's own Tier 3 work, which
+finished 2026-12-07 (`TaigaMobileNova/docs/play-adaptive-quality/IMPLEMENTATION_PLAN.md`). Its two
+structural bugs don't apply here: the shell is drawer-only, and nothing calls `Navigator.resetTo()`.
+
+Side note, not a Tier 3 blocker: `MainActivity.onCreate` calls
+`appUpdateChecker.checkAndRequestUpdate(this)` on every recreation, so each rotation or fold runs a
+Play in-app update check on `gplay`. Taiga has the same call and left it.
