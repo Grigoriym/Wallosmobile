@@ -38,6 +38,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -382,7 +383,7 @@ private fun PickerField(
     modifier: Modifier = Modifier,
     clearable: Boolean = false
 ) {
-    var isExpanded by remember { mutableStateOf(false) }
+    var isExpanded by rememberSaveable { mutableStateOf(false) }
 
     ExposedDropdownMenuBox(expanded = isExpanded, onExpandedChange = { isExpanded = it }, modifier = modifier) {
         OutlinedTextField(
@@ -450,7 +451,7 @@ private fun DateField(
     modifier: Modifier = Modifier,
     clearable: Boolean = false
 ) {
-    var isOpen by remember { mutableStateOf(false) }
+    var isOpen by rememberSaveable { mutableStateOf(false) }
 
     Column(modifier = modifier) {
         Box {

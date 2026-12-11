@@ -72,6 +72,8 @@ for this audit: outer screen 1080×2424, inner 2076×2152). Build: `gplay` debug
    the tablet: the "Next payment" `DatePickerDialog` and the Currency `ExposedDropdownMenu` were
    both gone after a freeform resize. Any date already chosen inside the open dialog is lost too.
    This is the only `remember`-held UI state in a feature screen.
+   **Fixed 2026-12-11 (29.1):** both flags are `rememberSaveable`; on the tablet all seven pickers
+   stayed open through rotation and a picked-but-unconfirmed date was kept.
 7. **The subscription editor's scroll position moves on a configuration change.**
    `SubscriptionEditorScreen.kt:149` (`verticalScroll(rememberScrollState())`). Reproduced on both
    devices, each time:

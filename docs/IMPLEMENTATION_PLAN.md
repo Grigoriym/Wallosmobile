@@ -2779,6 +2779,14 @@ is that.
   trips through `kotlin.time.Instant` (`kotlinx.datetime.Instant` is the deprecated one in 0.8.0):
   `date.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()` in,
   `Instant.fromEpochMilliseconds(millis).toLocalDateTime(TimeZone.UTC).date` out.
+- **A picker's open flag is `rememberSaveable`, not `remember`** (29.1, Play Tier 3
+  `T-Config_State`): with plain `remember` a rotation or resize closes an open dropdown or date
+  dialog. `rememberDatePickerState` is already `rememberSaveable` inside Material 3, so once the
+  dialog's `isOpen` survives, a day picked but not yet confirmed survives too — no saver of our own.
+  Test shape: `StateRestorationTester` → `emulateSavedInstanceStateRestore()`
+  (`SubscriptionEditorPickerRestorationTest`). A `DatePicker` day cell's semantics text is the full
+  description (`"Thursday, January 15, 2026"`), not the day number, so find it with
+  `hasText("January 15", substring = true)`.
 - **Read a `SavedStateHandle` key before anything starts writing it, not after.** A form that
   persists itself via `_uiState.onEach { savedStateHandle[KEY] = … }.launchIn(viewModelScope)` in
   `init` writes its *first* entry the moment that line runs — `viewModelScope`'s dispatcher is
