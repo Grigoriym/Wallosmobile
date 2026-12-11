@@ -209,6 +209,10 @@ are 29.1–29.2, parts 3–4 are merged into the 29.4 sign-off pass, part 5 is 2
 keyboard focus after recreation, optional) was added from TaigaMobileNova's own Tier 3 work, which
 finished 2026-12-07 (`TaigaMobileNova/docs/play-adaptive-quality/IMPLEMENTATION_PLAN.md`). Its two
 structural bugs don't apply here: the shell is drawer-only, and nothing calls `Navigator.resetTo()`.
+29.3 was done the same day: the keyboard now comes back after a rotation or fold (plan §7.1).
+For 29.4 to judge: after that restore the cursor sits at the start of the text, not where it was.
+The fields take a `String`, so the selection isn't kept. The text and the keyboard are, and
+`T-Config_State` only checks text.
 
 Side note, not a Tier 3 blocker: `MainActivity.onCreate` calls
 `appUpdateChecker.checkAndRequestUpdate(this)` on every recreation, so each rotation or fold runs a

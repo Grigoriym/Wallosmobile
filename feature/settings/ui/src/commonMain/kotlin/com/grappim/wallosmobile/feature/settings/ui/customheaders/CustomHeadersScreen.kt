@@ -49,6 +49,7 @@ import com.grappim.wallosmobile.strings.generated.resources.custom_headers_value
 import com.grappim.wallosmobile.strings.generated.resources.settings_custom_headers
 import com.grappim.wallosmobile.uikit.WallosMobilePreviewTheme
 import com.grappim.wallosmobile.uikit.utils.PreviewWallosDarkLight
+import com.grappim.wallosmobile.uikit.utils.rememberRestoreFocusModifier
 import com.grappim.wallosmobile.uikit.widgets.network.LocalIsOffline
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.StringResource
@@ -141,7 +142,7 @@ private fun CustomHeaderRowFields(
             verticalArrangement = Arrangement.spacedBy(FIELD_SPACING)
         ) {
             OutlinedTextField(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().then(rememberRestoreFocusModifier()),
                 value = row.name,
                 onValueChange = onNameChange,
                 label = { Text(stringResource(RString.custom_headers_name_label)) },
@@ -152,7 +153,7 @@ private fun CustomHeaderRowFields(
                 enabled = enabled
             )
             OutlinedTextField(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().then(rememberRestoreFocusModifier()),
                 value = row.value,
                 onValueChange = onValueChange,
                 label = { Text(stringResource(RString.custom_headers_value_label)) },
