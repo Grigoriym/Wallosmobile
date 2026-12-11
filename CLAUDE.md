@@ -580,7 +580,8 @@ Naming follows MealieMobile: `FeatureUiState` / `uiState` (not Taiga's `FeatureS
   it falls back to Material's baseline lavender, on screen, silently. Adding a component means
   checking which token it reads (see the sources-jar note under Architecture) and, if that role is
   still unset, setting it rather than passing a colour at the call site.
-- Fixed-item screens (settings) use `Column`, not `LazyColumn`.
+- Fixed-item screens (settings) use `Column`, not `LazyColumn` — with `verticalScroll` once the
+  content can outgrow a phone in landscape (Tier 3, audit gap 12; the four current ones lack it, 29.6).
 - **A value a composable remembers and changes is `var x by remember { mutableStateOf(…) }`**, even
   when nothing draws it. No one-element array (`booleanArrayOf(…)`, `arrayOfNulls(1)`) used as a
   box to dodge recomposition: writing a `State` that no composition reads recomposes nothing
