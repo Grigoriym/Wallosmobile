@@ -2062,7 +2062,12 @@ LaunchedEffect(Unit) {
 ```
 
 `NavigationIconConfig.Menu` opens the drawer, `Back` falls through to `navigator.goBack()` unless
-given an override, and `None` hides the bar entirely (the shell keys `isVisible` off it). Actions
+given an override, and `None` draws no icon. The shell's bar is **always laid out**
+(`isVisible = true`, same as `LoginBranch`'s custom-headers scaffold): the controller is a plain
+`remember`, so after a recreation it starts at the default config until the screen's
+`LaunchedEffect` runs. A bar that appeared a frame late made that first frame 64 dp taller, and a
+restored `verticalScroll` was clamped to the smaller `maxValue` it measured (29.2, Play Tier 3
+`T-Config_State`) — a `LazyColumn` is immune, since it restores an item index, not pixels. Actions
 come in icon / vector / text variants. `TopBarConfig` uses `NativeText` and `ImmutableList`, so it
 composes with the existing state conventions.
 
@@ -2787,6 +2792,13 @@ is that.
   (`SubscriptionEditorPickerRestorationTest`). A `DatePicker` day cell's semantics text is the full
   description (`"Thursday, January 15, 2026"`), not the day number, so find it with
   `hasText("January 15", substring = true)`.
+- **A `verticalScroll` screen keeps its pixel offset only if the first frame after a recreation
+  measures the same `maxValue`** (29.2). `ScrollState` clamps its restored value to whatever max
+  that frame lays out and never grows it back, so anything above the scrolling content that
+  arrives a frame late (the shell's top bar was the case — see "Top app bar" in §5.4) shifts the
+  position by its own height. Only a position within that height of the bottom moves, so test near
+  the bottom, not at a random middle. To diagnose, log `snapshotFlow { value to maxValue }` across
+  the change: a dip in `maxValue` on the first frame is the signature.
 - **Read a `SavedStateHandle` key before anything starts writing it, not after.** A form that
   persists itself via `_uiState.onEach { savedStateHandle[KEY] = … }.launchIn(viewModelScope)` in
   `init` writes its *first* entry the moment that line runs — `viewModelScope`'s dispatcher is

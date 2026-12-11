@@ -245,3 +245,5 @@ deleted — see `/finalize`.
 - 2026-12-09 (#177): `gh run view <id> --log` printed nothing for a finished release run; `gh api repos/Grigoriym/Wallosmobile/actions/jobs/<job-id>/logs` returned the full log.
 - 2026-12-09 (#177): the low-memory killer took the app ~7 s after a cold boot of `Pixel_10a` (no AndroidRuntime FATAL; `lowmemorykiller: Kill … min watermark`) — looked like a crash. Waiting ~45 s after `sys.boot_completed` fixed it.
 - 2026-12-11 (29.1): `for x in $(find …androidTest-results -name '*.xml')` split the result file name, which is `TEST-<AVD>(AVD) - <api>.xml` with spaces and parens. `find -print0 | while IFS= read -r -d ''` worked.
+- 2026-12-11 (29.2): a foldable fold/unfold check at scroll value 599 "passed" on both `dev` and the fix — the clamp only bites above the transient `maxValue` (1038), so the check couldn't fail. Logging `value`/`maxValue` on the `dev` build found the window; redone at 1118.
+- 2026-12-11 (29.2): on `Pixel_9_Pro_Fold` folded, `settings put system user_rotation 1` (with `accelerometer_rotation 0`) rotated the display, while `adb emu rotate` left it at `ROTATION_0` — the opposite of what the skill said for that AVD.
