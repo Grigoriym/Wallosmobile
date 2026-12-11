@@ -11,8 +11,8 @@ M8 `4/4` — **M8 done** · M9 `9/9` — **M9 done** · M10 `9/9` — **M10 done
 M15 `4/4` — **M15 done** · M16 `5/5` — **M16 done** · M17 `8/8` — **M17 done** · M18 `2/2` —
 **M18 done** · M19 `2/2` — **M19 done** · M20 `4/4` — **M20 done** · M21 `3/3` — **M21 done** ·
 M22 `1/1` — **M22 done** · M23 `1/1` — **M23 done** · M24 `1/1` — **M24 done** · M25 `1/1` —
-**M25 done** · M26 `1/1` — **M26 done** · M27 `5/5` — **M27 done** · M28 `11/11` — **M28 done**
-**Current step:** none — M28 (custom request headers, plan §4.5b) done 2026-10-27, all eight steps on one branch/PR; 28.8's device pass confirmed both login paths with and without the header, logos, the Settings edit and no regression on `:8282`. 28.9 (2026-10-28, user review of PR #107) moved the login-screen header editing onto the Settings screen, opened from a login button; 28.10 (2026-10-30) added Android 17's `ACCESS_LOCAL_NETWORK`, found by testing that PR on a real phone; 28.11 moved `Json` into DI. Previously: M27 done 2026-08-15. 27.5 closed
+**M25 done** · M26 `1/1` — **M26 done** · M27 `5/5` — **M27 done** · M28 `11/11` — **M28 done** · M29 `0/5`
+**Current step:** 29.1 (Tier 3: picker open-state survives recreation). Previously: M28 (custom request headers, plan §4.5b) done 2026-10-27, all eight steps on one branch/PR; 28.8's device pass confirmed both login paths with and without the header, logos, the Settings edit and no regression on `:8282`. 28.9 (2026-10-28, user review of PR #107) moved the login-screen header editing onto the Settings screen, opened from a login button; 28.10 (2026-10-30) added Android 17's `ACCESS_LOCAL_NETWORK`, found by testing that PR on a real phone; 28.11 moved `Json` into DI. Previously: M27 done 2026-08-15. 27.5 closed
 2026-08-15: device pass on `Medium_Phone_API_36.1`. Enabled TalkBack
 (`com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService`, found via
 `dumpsys package`'s Service Resolver Table — see `docs/EMULATOR_TESTING.md`) and, since a headless
@@ -876,6 +876,67 @@ passes. 28.1/28.2 are checks only — no production code — and gate everything
   type is now in its public signatures. The two saved-state ViewModels keep plain `Json` (CLAUDE.md).
   `KoinGraphTest` turned out not to check qualifiers, so the wiring was read from the generated
   bytecode, then the user ran the app (start, Categories, Subscriptions refresh) without a problem.
+
+## M29 — Google Play adaptive quality, Tier 3 (not in plan §8's phase order)
+
+Decomposed 2026-12-11 from `docs/revisit.md` #6 and its audit,
+`docs/issues/2026-12-04-play-adaptive-tier-3.md` (findings by number, gregory approved Option A
+the same day). Play blocks `gplay` updates that fail Tier 3 from April 2027. One PR per step.
+
+TaigaMobileNova finished the same initiative on 2026-12-07
+(`TaigaMobileNova/docs/play-adaptive-quality/IMPLEMENTATION_PLAN.md`). Its two structural bugs
+don't apply here. One was the nav host moving between drawer and rail branches, but this shell is
+drawer-only (`DrawerWidget`). The other was grappim-kit-navigation's unsaved `resetGeneration`,
+fixed in kit 0.1.11 (we're on 0.1.9), but it fires only after `Navigator.resetTo()`, which nothing
+here calls (grepped). What does carry over:
+- **Test the first recreation after a fresh launch** (`force-stop`, start), not only after an
+  earlier one. A once-per-process bug looks screen-specific otherwise.
+- Its device recipes, reused by 29.4/29.5 rather than re-derived.
+
+- [ ] **29.1 — Picker open-state survives a configuration change (audit finding 6, S)**
+  `rememberSaveable` for `PickerField`'s `isExpanded` and `DateField`'s `isOpen`
+  (`SubscriptionEditorScreen.kt`). Check that `rememberDatePickerState` isn't recreated when
+  `isOpen` flips, so a date picked inside the open dialog survives too.
+  *Verify:* a `feature:subscriptions:ui` `androidDeviceTest` with `StateRestorationTester` (open
+  the picker → `emulateSavedInstanceStateRestore()` → still shown), failing before the change.
+  Then on the tablet AVD from a fresh launch: open each picker, resize, still open.
+
+- [ ] **29.2 — Editor scroll position kept through rotation and fold (audit finding 7, S–M)**
+  Depends on 29.1 (same file). Cause first: repeat the tablet rotation with no field focused. If
+  the drift goes away it's focus `bringIntoView`; if not, log `scrollState.value`/`maxValue`
+  across the change to catch clamping. Then fix that cause.
+  *Verify:* on the tablet and the foldable, from a fresh launch, scroll the editor to the middle,
+  rotate and fold/unfold: the top row's bounds in a `uiautomator` dump match before and after.
+  Then the other `verticalScroll` editors in phone landscape, where they do scroll.
+
+- [ ] **29.3 — Restore keyboard focus after recreation (optional, M — ask gregory first)**
+  Not in the audit; Taiga's gap 4. Compose doesn't restore focus, so the keyboard closes on every
+  rotation (typed text stays). Tier 3 names "keyboard state" as state to keep, but Google's
+  `T-Config_State` steps only check text. If done, port Taiga's `rememberRestoreFocusModifier`
+  (`TaigaMobileNova/uikit/.../utils/`) to `uikit`, including its gotcha: it must ignore focus loss
+  while the lifecycle is below `STARTED`, or teardown's `onFocusChanged(false)` is what gets
+  restored. Do it after 29.2, which may change how focus behaves in the editor.
+  *Verify:* focused field → rotate → keyboard back up; a host test failing without the lifecycle
+  check.
+
+- [ ] **29.4 — Tier 3 sign-off pass (audit findings 8–11, M)**
+  Depends on 29.1, 29.2 (and 29.3 if done). Taiga's step 5 recipe: a 4:3-ish foldable AVD ("7.6in
+  Foldable" profile; headless `emu fold` doesn't shrink it, so fold = `wm size` to the folded
+  half), the Pixel 9 Pro Fold AVD (~1:1), tablet desktop windowing (`dumpsys activity service
+  SystemUIService WMShell desktopmode moveTaskToDesk <taskId>`), freeform resize (`am start
+  --windowingMode 5`, `am task resize`). `T-Config_State` and `T-Config_Combinations` on
+  Dashboard, Subscriptions, the editor and Settings. Input: a real external keyboard via `uinput`
+  attach/detach while typing, `input mouse tap/scroll`, `input stylus tap/swipe`, handwriting into a
+  field with `stylus_handwriting_enabled` on. Answers the open `configChanges` question: only if
+  keyboard attach fails, propose Option B as its own step.
+  *Verify:* pass/fail per screen and per test ID recorded in the audit doc.
+
+- [ ] **29.5 — Foldable screenshots for the Play listing (S, needs gregory to upload)**
+  Depends on 29.4. Play wants a 1:1 unfolded, a 4:3 landscape unfolded and a 10:16 portrait folded
+  shot, each side 960–3840 px. Taiga's recipe: exact ratios via `wm size` (`2208x2208`,
+  `2360x1770`, `1105x1768`), SystemUI demo mode, `screencap` converted with
+  `ffmpeg -pix_fmt rgb24` (Play wants 24-bit PNG). Close revisit #6 when done.
+  *Verify:* gregory has uploaded the 3 screenshots in Play Console.
 
 ---
 
