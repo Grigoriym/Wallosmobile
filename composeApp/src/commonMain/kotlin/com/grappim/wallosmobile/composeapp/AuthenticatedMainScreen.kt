@@ -24,7 +24,6 @@ import com.grappim.kit.uikit.NativeText
 import com.grappim.kit.uikit.asString
 import com.grappim.kit.uikit.widgets.drawer.DrawerWidget
 import com.grappim.kit.uikit.widgets.topbar.LocalTopBarConfig
-import com.grappim.kit.uikit.widgets.topbar.NavigationIconConfig
 import com.grappim.kit.uikit.widgets.topbar.TopBar
 import com.grappim.kit.uikit.widgets.topbar.TopBarController
 import com.grappim.wallosmobile.composeapp.nav.DrawerDestination
@@ -105,8 +104,13 @@ private fun MainScaffold(
     Scaffold(
         modifier = modifier.imePadding(),
         topBar = {
+            /*
+             * Always laid out, even before a screen's `LaunchedEffect` has set its config: a bar
+             * that appears one frame late makes the first frame after a recreation taller, and a
+             * restored `verticalScroll` is clamped to that frame's smaller `maxValue` (plan §5.4).
+             */
             TopBar(
-                isVisible = topBarController.config.navigationIcon !is NavigationIconConfig.None,
+                isVisible = true,
                 drawerState = appState.drawerState,
                 topBarConfig = topBarController.config,
                 defaultGoBack = { navigator.goBack() },

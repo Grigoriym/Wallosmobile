@@ -88,6 +88,12 @@ for this audit: outer screen 1080×2424, inner 2076×2152). Build: `gplay` debug
    currency, household member, payment method, custom headers, login) use the same
    `verticalScroll(rememberScrollState())` shape but are mostly too short to scroll on these
    devices. Not checked on a phone in landscape, where they would scroll.
+   **Fixed 2026-12-11 (29.2):** it was clamping, not focus — the drift reproduced with nothing
+   focused. The shell hid its top bar until each screen's `LaunchedEffect` set a config, so the
+   first frame after recreation was 64 dp taller and `maxValue` dipped (tablet 304 → 176, foldable
+   1194 → 1038), clamping the restored value. The bar is now always laid out. Holds on the tablet
+   (four rotations) and the foldable (fold/unfold at value 1118); the currency and payment-method
+   editors hold in phone landscape; category and household-member don't scroll there.
 
 ### Not tested
 
@@ -119,7 +125,8 @@ for this audit: outer screen 1080×2424, inner 2076×2152). Build: `gplay` debug
 There's no single root cause, and most of Tier 3 already holds. The app was never locked to an
 orientation, and its state already lives in ViewModels behind Nav3's saveable/ViewModel entry
 decorators. The two confirmed gaps are local to `SubscriptionEditorScreen.kt`: picker open-state
-in plain `remember` (`:385`, `:453`), and an unexplained scroll drift (`:149`).
+in plain `remember` (`:385`, `:453`), and a scroll drift (`:149`) later traced to the shell's
+top bar appearing a frame after a recreation (finding 7).
 
 ## Impact
 
