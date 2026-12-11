@@ -11,8 +11,8 @@ M8 `4/4` — **M8 done** · M9 `9/9` — **M9 done** · M10 `9/9` — **M10 done
 M15 `4/4` — **M15 done** · M16 `5/5` — **M16 done** · M17 `8/8` — **M17 done** · M18 `2/2` —
 **M18 done** · M19 `2/2` — **M19 done** · M20 `4/4` — **M20 done** · M21 `3/3` — **M21 done** ·
 M22 `1/1` — **M22 done** · M23 `1/1` — **M23 done** · M24 `1/1` — **M24 done** · M25 `1/1` —
-**M25 done** · M26 `1/1` — **M26 done** · M27 `5/5` — **M27 done** · M28 `11/11` — **M28 done** · M29 `4/7`
-**Current step:** 29.6/29.7 await gregory's go-ahead; 29.5's screenshots are taken and wait for his Play upload. Previously: 29.4 done 2026-12-11 — Tier 3 sign-off pass on the tablet and both foldables; findings 8–11 pass, two new gaps (four screens that don't scroll, and 29.3's focus restore moving the scroll). Before that: 29.3 done 2026-12-11 — `rememberRestoreFocusModifier` on every free-typing field, so the keyboard comes back after a rotation or fold. Before that: 29.2 done 2026-12-11 — the shell's top bar is always laid out, so a restored `verticalScroll` isn't clamped by a 64 dp-taller first frame. Before that: 29.1 done 2026-12-11 — picker open flags `rememberSaveable`, device test plus a tablet rotation pass. Before that: M28 (custom request headers, plan §4.5b) done 2026-10-27, all eight steps on one branch/PR; 28.8's device pass confirmed both login paths with and without the header, logos, the Settings edit and no regression on `:8282`. 28.9 (2026-10-28, user review of PR #107) moved the login-screen header editing onto the Settings screen, opened from a login button; 28.10 (2026-10-30) added Android 17's `ACCESS_LOCAL_NETWORK`, found by testing that PR on a real phone; 28.11 moved `Json` into DI. Previously: M27 done 2026-08-15. 27.5 closed
+**M25 done** · M26 `1/1` — **M26 done** · M27 `5/5` — **M27 done** · M28 `11/11` — **M28 done** · M29 `5/7`
+**Current step:** 29.6/29.7 await gregory's go-ahead. Previously: 29.5 done 2026-12-11 — three foldable screenshots (`art/play-foldable/`) uploaded to Play Console by gregory; revisit #6 closed. Before that: 29.4 done 2026-12-11 — Tier 3 sign-off pass on the tablet and both foldables; findings 8–11 pass, two new gaps (four screens that don't scroll, and 29.3's focus restore moving the scroll). Before that: 29.3 done 2026-12-11 — `rememberRestoreFocusModifier` on every free-typing field, so the keyboard comes back after a rotation or fold. Before that: 29.2 done 2026-12-11 — the shell's top bar is always laid out, so a restored `verticalScroll` isn't clamped by a 64 dp-taller first frame. Before that: 29.1 done 2026-12-11 — picker open flags `rememberSaveable`, device test plus a tablet rotation pass. Before that: M28 (custom request headers, plan §4.5b) done 2026-10-27, all eight steps on one branch/PR; 28.8's device pass confirmed both login paths with and without the header, logos, the Settings edit and no regression on `:8282`. 28.9 (2026-10-28, user review of PR #107) moved the login-screen header editing onto the Settings screen, opened from a login button; 28.10 (2026-10-30) added Android 17's `ACCESS_LOCAL_NETWORK`, found by testing that PR on a real phone; 28.11 moved `Json` into DI. Previously: M27 done 2026-08-15. 27.5 closed
 2026-08-15: device pass on `Medium_Phone_API_36.1`. Enabled TalkBack
 (`com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService`, found via
 `dumpsys package`'s Service Resolver Table — see `docs/EMULATOR_TESTING.md`) and, since a headless
@@ -956,7 +956,7 @@ here calls (grepped). What does carry over:
   29.7, checked against the commit before 29.3). The 4:3 device is the "7.6in Foldable" AVD. A mouse test
   needed a `uinput` mouse, because `input mouse` sends no button and a drag selects nothing.
 
-- [ ] **29.5 — Foldable screenshots for the Play listing (S, needs gregory to upload)**
+- [x] **29.5 — Foldable screenshots for the Play listing (S, needs gregory to upload)**
   Depends on 29.4. Play wants a 1:1 unfolded, a 4:3 landscape unfolded and a 10:16 portrait folded
   shot, each side 960–3840 px. Taiga's recipe: exact ratios via `wm size` (`2208x2208`,
   `2360x1770`, `1105x1768`), SystemUI demo mode, `screencap` converted with
@@ -968,7 +968,7 @@ here calls (grepped). What does carry over:
   like a photographed document) and any detail paid by the second household member (a real first
   name); the Netflix detail shows the instance's own username as "Paid by". Subscription 32 was
   renamed "Mullvad VPN qwe" → "Mullvad VPN" (typo already in the original dataset). Demo mode draws
-  two Wi-Fi icons on this AVD (two network interfaces); left as is. Not ticked until the upload.
+  two Wi-Fi icons on this AVD (two network interfaces); left as is. Uploaded by gregory 2026-12-11; revisit #6 deleted (the April 2027 deadline and open gaps live in the audit doc and 29.6/29.7).
 
 - [ ] **29.6 — Scroll the four fixed-item screens (audit gap 12, S — proposed, needs gregory's go-ahead)**
   `verticalScroll(rememberScrollState())` on the `Column` of `SettingsScreen`, `AboutScreen`,
