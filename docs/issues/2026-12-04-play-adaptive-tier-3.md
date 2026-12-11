@@ -1,7 +1,7 @@
 # 2026-12-04 — Google Play adaptive quality standards: Tier 3 audit
 
 **Status:** Option A done; the sign-off pass (29.4) found gaps 12 and 13, awaiting decision
-**Link:** `docs/revisit.md` §6;
+**Link:** `docs/revisit.md` §6 (closed 2026-12-11, 29.5);
 [Google Play post](https://developer.android.com/blog/posts/google-play-adaptive-quality-standards),
 [Tier 3 checklist](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-3),
 [Tier 2 checklist](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-2)
