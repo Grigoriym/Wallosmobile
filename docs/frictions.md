@@ -254,3 +254,4 @@ deleted — see `/finalize`.
 - 2026-12-11 (29.4): a grep for screens lacking `LazyColumn` matched a code comment ("rather than a `LazyColumn`") and reported none; grepping `LazyColumn(` with the paren found the four.
 - 2026-12-11 (29.4): in split screen, `uiautomator dump` returned only the focused partner app's window, so the app's rows came back empty; screenshots were the check there.
 - 2026-12-11 (29.5): SystemUI demo mode's `network -e wifi show` alone left "no internet" `!` marks on the Wi-Fi icons; `-e fully true` was needed, and the AVD still draws two Wi-Fi icons (`-e mobile hide` doesn't remove the second).
+- 2026-12-11 (29.6): a 180° rotation (`user_rotation` 1→3) doesn't relaunch the activity, and `cmd uimode night yes` didn't either, most likely because night mode was already on (an earlier `night no` straight before `emu kill` may not have persisted). Check `cmd uimode night` before flipping; `font_scale` is the other same-size recreation.

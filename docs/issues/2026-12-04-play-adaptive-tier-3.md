@@ -1,6 +1,6 @@
 # 2026-12-04 — Google Play adaptive quality standards: Tier 3 audit
 
-**Status:** Option A done; the sign-off pass (29.4) found gaps 12 and 13, awaiting decision
+**Status:** Option A done; the sign-off pass (29.4) found gaps 12 and 13; 12 done (29.6), 13 awaiting decision
 **Link:** `docs/revisit.md` §6 (closed 2026-12-11, 29.5);
 [Google Play post](https://developer.android.com/blog/posts/google-play-adaptive-quality-standards),
 [Tier 3 checklist](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-3),
@@ -168,7 +168,8 @@ back doesn't restore it. Maximizing the editor's desktop window does the same.
     crash-reporting row, Startup screen the options after Categories, and About its Privacy Policy
     and Report an issue buttons. Any phone in landscape does the same. Not seen in the audit,
     which ran on screens tall enough to fit them. Fix: `verticalScroll(rememberScrollState())` on
-    each `Column`. S.
+    each `Column`. S. **Done 2026-12-11 (29.6):** all four scroll to their last item in folded
+    landscape, and a recreation with Settings scrolled to the bottom keeps Log Out on screen.
 13. **A focused field scrolled off screen pulls the editor back to it after any change.** If a
     field has focus (keyboard up, or hidden with Back) and the user scrolls it out of view, the
     next rotation, fold or resize scrolls the editor back to that field. 29.3's

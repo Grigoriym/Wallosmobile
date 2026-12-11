@@ -584,7 +584,7 @@ Naming follows MealieMobile: `FeatureUiState` / `uiState` (not Taiga's `FeatureS
   checking which token it reads (see the sources-jar note under Architecture) and, if that role is
   still unset, setting it rather than passing a colour at the call site.
 - Fixed-item screens (settings) use `Column`, not `LazyColumn` — with `verticalScroll` once the
-  content can outgrow a phone in landscape (Tier 3, audit gap 12; the four current ones lack it, 29.6).
+  content can outgrow a phone in landscape (Tier 3, audit gap 12).
 - **A value a composable remembers and changes is `var x by remember { mutableStateOf(…) }`**, even
   when nothing draws it. No one-element array (`booleanArrayOf(…)`, `arrayOfNulls(1)`) used as a
   box to dodge recomposition: writing a `State` that no composition reads recomposes nothing

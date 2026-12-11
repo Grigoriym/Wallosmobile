@@ -11,8 +11,8 @@ M8 `4/4` — **M8 done** · M9 `9/9` — **M9 done** · M10 `9/9` — **M10 done
 M15 `4/4` — **M15 done** · M16 `5/5` — **M16 done** · M17 `8/8` — **M17 done** · M18 `2/2` —
 **M18 done** · M19 `2/2` — **M19 done** · M20 `4/4` — **M20 done** · M21 `3/3` — **M21 done** ·
 M22 `1/1` — **M22 done** · M23 `1/1` — **M23 done** · M24 `1/1` — **M24 done** · M25 `1/1` —
-**M25 done** · M26 `1/1` — **M26 done** · M27 `5/5` — **M27 done** · M28 `11/11` — **M28 done** · M29 `5/7`
-**Current step:** 29.6/29.7 await gregory's go-ahead. Previously: 29.5 done 2026-12-11 — three foldable screenshots (`art/play-foldable/`) uploaded to Play Console by gregory; revisit #6 closed. Before that: 29.4 done 2026-12-11 — Tier 3 sign-off pass on the tablet and both foldables; findings 8–11 pass, two new gaps (four screens that don't scroll, and 29.3's focus restore moving the scroll). Before that: 29.3 done 2026-12-11 — `rememberRestoreFocusModifier` on every free-typing field, so the keyboard comes back after a rotation or fold. Before that: 29.2 done 2026-12-11 — the shell's top bar is always laid out, so a restored `verticalScroll` isn't clamped by a 64 dp-taller first frame. Before that: 29.1 done 2026-12-11 — picker open flags `rememberSaveable`, device test plus a tablet rotation pass. Before that: M28 (custom request headers, plan §4.5b) done 2026-10-27, all eight steps on one branch/PR; 28.8's device pass confirmed both login paths with and without the header, logos, the Settings edit and no regression on `:8282`. 28.9 (2026-10-28, user review of PR #107) moved the login-screen header editing onto the Settings screen, opened from a login button; 28.10 (2026-10-30) added Android 17's `ACCESS_LOCAL_NETWORK`, found by testing that PR on a real phone; 28.11 moved `Json` into DI. Previously: M27 done 2026-08-15. 27.5 closed
+**M25 done** · M26 `1/1` — **M26 done** · M27 `5/5` — **M27 done** · M28 `11/11` — **M28 done** · M29 `6/7`
+**Current step:** 29.7 awaits gregory's decision. Previously: 29.6 done 2026-12-11 — `verticalScroll` on Settings, About, Interface and Startup screen; all reach their last item in folded landscape. Before that: 29.5 done 2026-12-11 — three foldable screenshots (`art/play-foldable/`) uploaded to Play Console by gregory; revisit #6 closed. Before that: 29.4 done 2026-12-11 — Tier 3 sign-off pass on the tablet and both foldables; findings 8–11 pass, two new gaps (four screens that don't scroll, and 29.3's focus restore moving the scroll). Before that: 29.3 done 2026-12-11 — `rememberRestoreFocusModifier` on every free-typing field, so the keyboard comes back after a rotation or fold. Before that: 29.2 done 2026-12-11 — the shell's top bar is always laid out, so a restored `verticalScroll` isn't clamped by a 64 dp-taller first frame. Before that: 29.1 done 2026-12-11 — picker open flags `rememberSaveable`, device test plus a tablet rotation pass. Before that: M28 (custom request headers, plan §4.5b) done 2026-10-27, all eight steps on one branch/PR; 28.8's device pass confirmed both login paths with and without the header, logos, the Settings edit and no regression on `:8282`. 28.9 (2026-10-28, user review of PR #107) moved the login-screen header editing onto the Settings screen, opened from a login button; 28.10 (2026-10-30) added Android 17's `ACCESS_LOCAL_NETWORK`, found by testing that PR on a real phone; 28.11 moved `Json` into DI. Previously: M27 done 2026-08-15. 27.5 closed
 2026-08-15: device pass on `Medium_Phone_API_36.1`. Enabled TalkBack
 (`com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService`, found via
 `dumpsys package`'s Service Resolver Table — see `docs/EMULATOR_TESTING.md`) and, since a headless
@@ -970,12 +970,16 @@ here calls (grepped). What does carry over:
   renamed "Mullvad VPN qwe" → "Mullvad VPN" (typo already in the original dataset). Demo mode draws
   two Wi-Fi icons on this AVD (two network interfaces); left as is. Uploaded by gregory 2026-12-11; revisit #6 deleted (the April 2027 deadline and open gaps live in the audit doc and 29.6/29.7).
 
-- [ ] **29.6 — Scroll the four fixed-item screens (audit gap 12, S — proposed, needs gregory's go-ahead)**
+- [x] **29.6 — Scroll the four fixed-item screens (audit gap 12, S)**
   `verticalScroll(rememberScrollState())` on the `Column` of `SettingsScreen`, `AboutScreen`,
   `InterfaceScreen` and `StartDestinationScreen`. Fails `T-Config_Orientation` and
   `T-Multi-Window_Functionality` without it: in folded landscape Settings' Log Out is unreachable.
   *Verify:* on the "7.6in Foldable" AVD folded landscape (`wm size 884x2208`, rotation 1), each screen
   scrolls to its last item. Then one rotation with the screen scrolled to the bottom keeps it.
+  Note: a 90° rotation from folded landscape goes to portrait, where Settings fits, so the offset
+  clamps to 0 (not drift); a 180° flip doesn't recreate at all, and `cmd uimode night yes` was
+  a no-op (night mode was most likely already on). The keep-the-scroll check used a `font_scale` change instead (one relaunch, Log Out still
+  on screen). Last items reached: Log Out, Report an issue, Crash reporting, Currencies.
 
 - [ ] **29.7 — Focus restore vs scroll position (audit gap 13, S–M — needs gregory's decision)**
   29.3's `rememberRestoreFocusModifier` (`uikit/.../utils/RestoreFocus.kt`) refocuses a field after
