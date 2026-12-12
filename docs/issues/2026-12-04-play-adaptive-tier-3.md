@@ -1,6 +1,6 @@
 # 2026-12-04 — Google Play adaptive quality standards: Tier 3 audit
 
-**Status:** Option A done; the sign-off pass (29.4) found gaps 12 and 13; 12 done (29.6), 13 awaiting decision
+**Status:** Done. Option A, then gaps 12 and 13 from the sign-off pass (29.6, 29.7)
 **Link:** `docs/revisit.md` §6 (closed 2026-12-11, 29.5);
 [Google Play post](https://developer.android.com/blog/posts/google-play-adaptive-quality-standards),
 [Tier 3 checklist](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-3),
@@ -179,7 +179,9 @@ back doesn't restore it. Maximizing the editor's desktop window does the same.
     with nothing focused on the current build (scroll kept). The tablet, the 1:1 and the 4:3
     foldable all reproduce it. So 29.3 traded a scroll check for keyboard state. Options: restore
     focus only if the field was on screen when the state was saved, or drop 29.3's restore and
-    accept the closed keyboard, which `T-Config_State`'s steps don't check. Needs gregory's call.
+    accept the closed keyboard, which `T-Config_State`'s steps don't check. gregory chose the
+    first. **Done 2026-12-11 (29.7):** the helper saves focus only while the field is on screen
+    (non-empty `boundsInWindow()`); a device test covers it and fails on the old helper.
 
 ### Tier 2 (optional, for the badge): known gaps
 

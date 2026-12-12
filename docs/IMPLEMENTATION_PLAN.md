@@ -2813,9 +2813,11 @@ is that.
   and after rotating. Typing with `adb shell input text`/`keyevent` while nothing is focused takes
   the window out of touch mode, and Compose then focuses the first field after a rotation on its
   own (on `dev` too) — tap a field first.
-  **Known cost (29.4, audit gap 13, open as 29.7):** the restored `requestFocus()` brings the field
-  into view, so a focused field the user had scrolled off screen pulls a `verticalScroll` editor
-  back to it on every recreation, which undoes the offset 29.2 keeps.
+  **Only a field on screen gets focus back (29.7, audit gap 13).** `requestFocus()` brings the
+  field into view, so restoring focus on one the user had scrolled away would pull a
+  `verticalScroll` editor back to it and undo the offset 29.2 keeps. The helper saves
+  focused && on screen, where on screen is a non-empty `boundsInWindow()` (clipped by the scroll
+  viewport). Going off screen, like losing focus, is ignored below STARTED.
 - **A screen with more than a phone-landscape height of content scrolls, even a fixed-item one**
   (29.4, audit gap 12): Tier 3 wants every screen fully usable in a short window. In folded
   landscape a plain `Column` cut Settings off after About, with Log Out unreachable. "Fixed set

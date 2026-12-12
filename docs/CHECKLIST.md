@@ -11,8 +11,8 @@ M8 `4/4` — **M8 done** · M9 `9/9` — **M9 done** · M10 `9/9` — **M10 done
 M15 `4/4` — **M15 done** · M16 `5/5` — **M16 done** · M17 `8/8` — **M17 done** · M18 `2/2` —
 **M18 done** · M19 `2/2` — **M19 done** · M20 `4/4` — **M20 done** · M21 `3/3` — **M21 done** ·
 M22 `1/1` — **M22 done** · M23 `1/1` — **M23 done** · M24 `1/1` — **M24 done** · M25 `1/1` —
-**M25 done** · M26 `1/1` — **M26 done** · M27 `5/5` — **M27 done** · M28 `11/11` — **M28 done** · M29 `6/7`
-**Current step:** 29.7 awaits gregory's decision. Previously: 29.6 done 2026-12-11 — `verticalScroll` on Settings, About, Interface and Startup screen; all reach their last item in folded landscape. Before that: 29.5 done 2026-12-11 — three foldable screenshots (`art/play-foldable/`) uploaded to Play Console by gregory; revisit #6 closed. Before that: 29.4 done 2026-12-11 — Tier 3 sign-off pass on the tablet and both foldables; findings 8–11 pass, two new gaps (four screens that don't scroll, and 29.3's focus restore moving the scroll). Before that: 29.3 done 2026-12-11 — `rememberRestoreFocusModifier` on every free-typing field, so the keyboard comes back after a rotation or fold. Before that: 29.2 done 2026-12-11 — the shell's top bar is always laid out, so a restored `verticalScroll` isn't clamped by a 64 dp-taller first frame. Before that: 29.1 done 2026-12-11 — picker open flags `rememberSaveable`, device test plus a tablet rotation pass. Before that: M28 (custom request headers, plan §4.5b) done 2026-10-27, all eight steps on one branch/PR; 28.8's device pass confirmed both login paths with and without the header, logos, the Settings edit and no regression on `:8282`. 28.9 (2026-10-28, user review of PR #107) moved the login-screen header editing onto the Settings screen, opened from a login button; 28.10 (2026-10-30) added Android 17's `ACCESS_LOCAL_NETWORK`, found by testing that PR on a real phone; 28.11 moved `Json` into DI. Previously: M27 done 2026-08-15. 27.5 closed
+**M25 done** · M26 `1/1` — **M26 done** · M27 `5/5` — **M27 done** · M28 `11/11` — **M28 done** · M29 `7/7` — **M29 done**
+**Current step:** none — M29 done; nothing unticked. Previously: 29.7 done 2026-12-11 — focus is restored only to a field that was on screen, so a focused field scrolled away no longer pulls the editor back. Before that: 29.6 done 2026-12-11 — `verticalScroll` on Settings, About, Interface and Startup screen; all reach their last item in folded landscape. Before that: 29.5 done 2026-12-11 — three foldable screenshots (`art/play-foldable/`) uploaded to Play Console by gregory; revisit #6 closed. Before that: 29.4 done 2026-12-11 — Tier 3 sign-off pass on the tablet and both foldables; findings 8–11 pass, two new gaps (four screens that don't scroll, and 29.3's focus restore moving the scroll). Before that: 29.3 done 2026-12-11 — `rememberRestoreFocusModifier` on every free-typing field, so the keyboard comes back after a rotation or fold. Before that: 29.2 done 2026-12-11 — the shell's top bar is always laid out, so a restored `verticalScroll` isn't clamped by a 64 dp-taller first frame. Before that: 29.1 done 2026-12-11 — picker open flags `rememberSaveable`, device test plus a tablet rotation pass. Before that: M28 (custom request headers, plan §4.5b) done 2026-10-27, all eight steps on one branch/PR; 28.8's device pass confirmed both login paths with and without the header, logos, the Settings edit and no regression on `:8282`. 28.9 (2026-10-28, user review of PR #107) moved the login-screen header editing onto the Settings screen, opened from a login button; 28.10 (2026-10-30) added Android 17's `ACCESS_LOCAL_NETWORK`, found by testing that PR on a real phone; 28.11 moved `Json` into DI. Previously: M27 done 2026-08-15. 27.5 closed
 2026-08-15: device pass on `Medium_Phone_API_36.1`. Enabled TalkBack
 (`com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService`, found via
 `dumpsys package`'s Service Resolver Table — see `docs/EMULATOR_TESTING.md`) and, since a headless
@@ -981,7 +981,7 @@ here calls (grepped). What does carry over:
   a no-op (night mode was most likely already on). The keep-the-scroll check used a `font_scale` change instead (one relaunch, Log Out still
   on screen). Last items reached: Log Out, Report an issue, Crash reporting, Currencies.
 
-- [ ] **29.7 — Focus restore vs scroll position (audit gap 13, S–M — needs gregory's decision)**
+- [x] **29.7 — Focus restore vs scroll position (audit gap 13, S–M)**
   29.3's `rememberRestoreFocusModifier` (`uikit/.../utils/RestoreFocus.kt`) refocuses a field after
   restore, and a focused text field brings itself into view, so a field scrolled off screen pulls
   the editor back to it. Either restore focus only when the field was visible when state was
@@ -989,6 +989,13 @@ here calls (grepped). What does carry over:
   `T-Config_State` steps don't check). Decide which first.
   *Verify:* on the tablet from a fresh launch: type in Name, scroll it off screen, rotate; the top
   row's bounds don't move. Then 29.3's own check (a visible focused field keeps the keyboard).
+  Note: gregory chose "restore only if on screen". New device test
+  `focusedFieldScrolledOffScreenIsNotRefocusedAndScrollIsKept` fails on the old helper. Its short
+  window needs `requiredHeight`: the preview theme's `Surface` propagates min constraints, so
+  `height(300.dp)` was silently the full screen. On the tablet a 90° rotation with the keyboard up
+  clamps the offset (portrait is taller once the keyboard is gone), so the same-size check used
+  `font_scale`: Category stayed the top row, keyboard stayed down. A visible focused field still
+  gets the keyboard back after a rotation.
 
 ---
 
