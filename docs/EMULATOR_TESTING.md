@@ -42,6 +42,16 @@ section and `docs/local-info.txt` — this file only covers the device side.
   user-fixed`) leaves it suppressed; `adb shell pm reset-permissions -p <pkg>` brings it back
   without losing the login. The AVD really blocks `10.0.2.2` while it's off: requests time out
   after ~10 s (2026-11-23).
+  For a hostname that resolves to a private address, use `http://10.0.2.2.sslip.io:8282` (public
+  DNS, answers `10.0.2.2`); with the TLS front, put that name in the leaf's SAN too. Both prompt and
+  connect like `10.0.2.2` itself (2026-12-15, revisit #5).
+  **A release build can't be put under the block, and doesn't need to be:** on the API 37.2 image
+  `am compat enable` refuses a non-debuggable app ("user build"), yet the published 1.0.4
+  (`fdroid`, which doesn't declare `ACCESS_LOCAL_NETWORK`) timed out to `10.0.2.2` anyway. So an
+  old build can't log in there to stage an update test. The rootable API 37.0 `google_apis` image
+  that could lift it doesn't boot headless on this kind of setup: `surfaceflinger` crash-loops
+  under `swiftshader_indirect` and `swangle_indirect`, and `-gpu host` can't start a renderer with
+  `-no-window` (2026-12-15).
 
 - **This machine can have a real phone (`SM-A920F`, a Samsung Galaxy A9 on Android 10) connected
   over USB**, and `adb`/an `installXxxDebug` task silently prefers it over the AVD whenever no
