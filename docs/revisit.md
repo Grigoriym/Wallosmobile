@@ -93,13 +93,3 @@ adding the marker interfaces/split/queue speculatively would be exactly the kind
 (or a second tab-parking-style shell need) is actually planned — that session should read
 `docs/architecture/navigation-and-di.md` in `/home/gregory/proj/HedvigInsurance` for the worked
 mechanism rather than re-deriving it.
-
-## 5. Android 17 local network access: what 28.10 left open
-
-**Plan §4.5c has the design.** Found 2026-10-30 testing PR #107 on a Pixel 11 Pro.
-
-- **Not tried on a device:** `https` on a local address, a hostname resolving to a private address,
-  and a real update from 1.0.4, which can't be staged (the old build can't log in on Android 17, and
-  an API 36 AVD never asks). Turning the permission off in system settings stood in for the update.
-
-Delete each bullet as it's closed.
