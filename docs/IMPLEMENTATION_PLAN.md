@@ -1716,7 +1716,7 @@ pull to refresh. The password-login probe doesn't re-run after a grant, because 
 Checked on the API 37.2 AVD (2026-12-15): `https` on a private address asks first, then raises the
 certificate trust prompt; a hostname that resolves to a private address (`10.0.2.2.sslip.io`) asks
 too, and denying it shows `login_error_local_network_denied`. A real update from 1.0.4 on Android
-17 hasn't been run: that build can't log in there to be updated from (revisit #5).
+17 hasn't been run: that build can't log in there to be updated from, so it was dropped rather than kept open.
 
 ### 4.6 Version gating
 
