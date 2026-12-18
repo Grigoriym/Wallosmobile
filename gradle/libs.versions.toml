@@ -39,7 +39,7 @@ agp = "9.5.3"
 # R8 pinned ahead of the one bundled with AGP: R8 9.5.29 (AGP 9.5.3) gave different dex output on
 # identical inputs, which broke F-Droid's reproducible build (docs/issues/177-fdroid-build-not-reproducible.md).
 # https://maven.google.com/web/index.html#com.android.tools:r8
-r8 = "9.6.1"
+r8 = "9.6.3"
 # https://github.com/google/desugar_jdk_libs/blob/master/CHANGELOG.md
 androidDesugarJdkLibs = "2.1.5"
 
