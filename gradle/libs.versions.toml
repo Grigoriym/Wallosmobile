@@ -93,7 +93,7 @@ compose-bom = "2026.12.00"
 androidxComposeUiTest = "1.13.1"
 
 material = "1.14.0"
-activity-compose = "1.13.0"
+activity-compose = "1.13.1"
 # https://developer.android.com/topic/performance/baselineprofiles/overview — makes the
 # `:benchmark`-generated profile self-apply outside Google Play (13.1/13.2 shipped the profile
 # file itself; nothing made ART actually consume it on a sideloaded/F-Droid install until this).
